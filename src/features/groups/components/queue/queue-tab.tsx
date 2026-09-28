@@ -30,7 +30,6 @@ export function QueueTab({ group }: { group: Group }) {
       />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Decisão em andamento</p>
           <h2 className="mt-2 text-2xl font-bold tracking-[-0.035em]">Próximos jogos</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Vote, reúna os participantes e leve a escolha até a partida.

@@ -139,9 +139,6 @@ function DesktopSidebar({ pathname, user, onLogout, collapsed, onToggle }: Deskt
       </div>
 
       <nav className="flex-1 px-3 py-6" aria-label="Navegação principal">
-        {!collapsed && (
-          <p className="px-3 pb-3 text-xs font-medium text-sidebar-foreground/45">Seu lobby</p>
-        )}
         <div className="space-y-1">
           {navigationItems.map((item) => (
             <DesktopNavigationLink
