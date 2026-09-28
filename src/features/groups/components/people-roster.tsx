@@ -16,7 +16,16 @@ import { GROUP_LIVE_REFRESH_MS } from "@/lib/query-config";
 import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 
@@ -256,16 +265,19 @@ export function HistoryParticipants({ participants }: { participants: UserSummar
   );
 }
 
-export function VotersRoster({
+export function VotersDialog({
   groupId,
   itemId,
+  gameTitle,
   voteCount,
 }: {
   groupId: string;
   itemId: string;
+  gameTitle: string;
   voteCount: number;
 }) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const query = useQuery({
     queryKey: queryKeys.votes.list(groupId, itemId),
     queryFn: () => api.votes.list(groupId, itemId, { limit: 100 }),
@@ -278,18 +290,61 @@ export function VotersRoster({
       user: vote.user,
       state: "voted",
     })) ?? [];
-  const errorMessage = query.error ? getGroupLoadErrorMessage(query.error, "votos") : undefined;
+  const normalizedSearch = search.trim().toLocaleLowerCase("pt-BR");
+  const filteredPeople = normalizedSearch
+    ? people.filter(({ user }) => user.name.toLocaleLowerCase("pt-BR").includes(normalizedSearch))
+    : people;
 
   return (
-    <PeopleRoster
-      title="Votos"
-      summary={`${voteCount} ${voteCount === 1 ? "voto registrado" : "votos registrados"}`}
-      people={people}
-      open={open}
-      onOpenChange={setOpen}
-      loading={query.isLoading}
-      errorMessage={errorMessage}
-      emptyMessage="Ninguém votou neste jogo ainda."
-    />
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Ver quem votou em ${gameTitle}: ${voteCount} ${voteCount === 1 ? "voto" : "votos"}`}
+          className="flex cursor-pointer items-center gap-2 rounded-lg bg-muted/55 px-3 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ThumbsUp className="h-4 w-4 text-status-voting" />
+          <span className="mono-data text-sm font-semibold">{voteCount}</span>
+          <span className="text-xs text-muted-foreground">
+            {voteCount === 1 ? "voto" : "votos"}
+          </span>
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[calc(100vh-2rem)] max-w-sm gap-4 overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Votos de {gameTitle}</DialogTitle>
+          <DialogDescription>
+            {voteCount} {voteCount === 1 ? "pessoa votou" : "pessoas votaram"} neste jogo.
+          </DialogDescription>
+        </DialogHeader>
+        {people.length >= 5 && (
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Buscar pessoa..."
+            aria-label="Buscar votantes"
+          />
+        )}
+        {query.error && (
+          <div className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+            <span role="status">{getGroupLoadErrorMessage(query.error, "votos")}</span>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void query.refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        )}
+        {(!query.error || query.data) && (
+          <div className="max-h-72 overflow-y-auto rounded-lg border">
+            <RosterRows
+              people={filteredPeople}
+              loading={query.isLoading}
+              emptyMessage={
+                normalizedSearch ? "Nenhuma pessoa encontrada." : "Ninguém votou neste jogo ainda."
+              }
+            />
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

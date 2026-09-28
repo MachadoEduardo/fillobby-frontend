@@ -1,6 +1,6 @@
-import { Clock3, Gamepad2, ThumbsUp, Users } from "lucide-react";
+import { Clock3, Gamepad2, Users } from "lucide-react";
 import { useState } from "react";
-import { QueueParticipants, VotersRoster } from "@/features/groups/components/people-roster";
+import { QueueParticipants, VotersDialog } from "@/features/groups/components/people-roster";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ParticipantsDialog } from "@/features/groups/components/queue/participants-dialog";
@@ -103,13 +103,12 @@ export function QueueItemCard({ item, group, position }: QueueItemCardProps) {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <div className="flex items-center gap-2 rounded-lg bg-muted/55 px-3 py-2">
-                <ThumbsUp className="h-4 w-4 text-status-voting" />
-                <span className="mono-data text-sm font-semibold">{item.voteCount}</span>
-                <span className="text-xs text-muted-foreground">
-                  {item.voteCount === 1 ? "voto" : "votos"}
-                </span>
-              </div>
+              <VotersDialog
+                groupId={group.id}
+                itemId={item.id}
+                gameTitle={item.game.title}
+                voteCount={item.voteCount}
+              />
               {item.participants.length > 0 && (
                 <div className="flex items-center gap-2 rounded-lg bg-muted/55 px-3 py-2">
                   <Users className="h-4 w-4 text-status-ready" />
@@ -121,17 +120,12 @@ export function QueueItemCard({ item, group, position }: QueueItemCardProps) {
               )}
             </div>
 
-            {(item.participants.length > 0 || canVote || item.voteCount > 0) && (
-              <div className="mt-4 grid gap-2 lg:grid-cols-2">
-                {item.participants.length > 0 && (
-                  <QueueParticipants
-                    participants={item.participants}
-                    readyUserIds={item.readyUserIds}
-                  />
-                )}
-                {(canVote || item.voteCount > 0) && (
-                  <VotersRoster groupId={group.id} itemId={item.id} voteCount={item.voteCount} />
-                )}
+            {item.participants.length > 0 && (
+              <div className="mt-4">
+                <QueueParticipants
+                  participants={item.participants}
+                  readyUserIds={item.readyUserIds}
+                />
               </div>
             )}
 
