@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Camera, Gamepad2, Palette, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { Camera, Gamepad2, Palette, ShieldCheck, Joystick, Trash2, FileUser, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -187,7 +187,6 @@ export function ProfilePage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <div>
-        <p className="eyebrow">Sua presença no lobby</p>
         <h1 className="page-heading mt-2">Meu perfil</h1>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
           Atualize como você aparece para os outros membros dos seus grupos.
@@ -215,7 +214,6 @@ export function ProfilePage() {
             </AvatarFallback>
           </Avatar>
           <div>
-            <p className="eyebrow text-signal">Identidade pública</p>
             <h2 className="mt-2 text-3xl font-bold tracking-[-0.04em]">{user.name}</h2>
             <p className="mt-1 text-sm text-brand-foreground/55">{user.email}</p>
           </div>
@@ -226,7 +224,10 @@ export function ProfilePage() {
         <div className="space-y-4">
           <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
             <CardHeader>
-              <CardTitle>Foto de perfil</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Camera className="h-4 w-4 text-signal" />
+                Foto de perfil
+                </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
@@ -267,7 +268,7 @@ export function ProfilePage() {
           <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Palette className="h-4 w-4 text-signal" /> Aparência
+                <Palette className="h-4 w-4 text-signal"/> Aparência
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -281,7 +282,10 @@ export function ProfilePage() {
 
         <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
           <CardHeader>
-            <CardTitle>Informações pessoais</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <FileUser className="h-4 w-4 text-signal" />
+              Informações pessoais
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleProfileSubmit} className="space-y-7">
@@ -318,7 +322,10 @@ export function ProfilePage() {
 
       <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
         <CardHeader>
-          <CardTitle>Plataformas preferidas</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <Joystick className="h-4 w-4 text-signal" />
+            Plataformas preferidas
+          </CardTitle>
           <p className="text-sm text-muted-foreground">
             Escolha onde você costuma jogar. Essas preferências aparecem como badges no seu perfil.
           </p>
@@ -364,12 +371,12 @@ export function ProfilePage() {
 
       <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
         <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-signal/12 p-2 text-signal">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+          <div className="flex items-center gap-3">      
             <div>
-              <CardTitle>Segurança</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-signal" />
+                Segurança
+              </CardTitle>
               <p className="mt-1 text-sm font-normal text-muted-foreground">
                 Confirme sua senha atual antes de definir uma nova.
               </p>
