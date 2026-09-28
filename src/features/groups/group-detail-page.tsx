@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,14 +8,37 @@ import { GroupHeader } from "@/features/groups/components/group-header";
 import { groupDetailQuery } from "@/features/groups/queries";
 import { ApiError } from "@/lib/api";
 
-export function GroupDetailPage({ groupId }: { groupId: string }) {
+export type GroupSearch = {
+  tab?: "queue" | "members" | "history" | "settings";
+  from?: string;
+  to?: string;
+  gameId?: string;
+  participantId?: string;
+  page?: number;
+};
+
+export function GroupDetailPage({ groupId, search }: { groupId: string; search: GroupSearch }) {
+  const navigate = useNavigate();
   const groupQuery = useQuery(groupDetailQuery(groupId));
+
+  function updateSearch(patch: Partial<GroupSearch>, replace = false) {
+    void navigate({
+      to: "/groups/$groupId",
+      params: { groupId },
+      search: { ...search, ...patch },
+      replace,
+    });
+  }
 
   if (groupQuery.isLoading) {
     return <GroupDetailSkeleton />;
   }
 
-  if (groupQuery.error && !groupQuery.data) {
+  const accessLost =
+    groupQuery.error instanceof ApiError &&
+    (groupQuery.error.status === 403 || groupQuery.error.status === 404);
+
+  if (groupQuery.error && (!groupQuery.data || accessLost)) {
     return (
       <GroupDetailError
         error={groupQuery.error}
@@ -29,8 +52,19 @@ export function GroupDetailPage({ groupId }: { groupId: string }) {
 
   return (
     <div className="space-y-8">
+      {groupQuery.error && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
+        >
+          <span>Não foi possível atualizar o grupo; exibindo dados anteriores.</span>
+          <Button type="button" variant="ghost" size="sm" onClick={() => void groupQuery.refetch()}>
+            Tentar novamente
+          </Button>
+        </div>
+      )}
       <GroupHeader group={groupQuery.data} />
-      <GroupDetailTabs group={groupQuery.data} />
+      <GroupDetailTabs group={groupQuery.data} search={search} onSearchChange={updateSearch} />
     </div>
   );
 }

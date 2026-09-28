@@ -1,5 +1,6 @@
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { GamesCatalog } from "@/features/games/components/games-catalog";
 import { GamesFilters } from "@/features/games/components/games-filters";
 import { GamesPageHeader } from "@/features/games/components/games-page-header";
@@ -7,17 +8,17 @@ import { gamesListQuery } from "@/features/games/queries";
 import type { GamesPlatformFilter } from "@/features/games/types";
 
 export function GamesPage() {
-  const [search, setSearch] = useState("");
-  const [platform, setPlatform] = useState<GamesPlatformFilter>("ALL");
-  const [page, setPage] = useState(1);
+  const routeSearch = useSearch({ from: "/_authenticated/games" });
+  const navigate = useNavigate();
+  const search = routeSearch.q ?? "";
+  const platform: GamesPlatformFilter = routeSearch.platform ?? "ALL";
+  const page = routeSearch.page ?? 1;
   const deferredSearch = useDeferredValue(search.trim());
   const gamesQuery = useQuery(gamesListQuery({ search: deferredSearch, platform, page }));
   const hasActiveFilters = Boolean(search.trim()) || platform !== "ALL";
 
   function clearFilters() {
-    setSearch("");
-    setPlatform("ALL");
-    setPage(1);
+    void navigate({ to: "/games", search: { q: undefined, platform: undefined, page: undefined } });
   }
 
   return (
@@ -28,12 +29,21 @@ export function GamesPage() {
         platform={platform}
         hasActiveFilters={hasActiveFilters}
         onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1);
+          void navigate({
+            to: "/games",
+            search: { ...routeSearch, q: value || undefined, page: undefined },
+            replace: true,
+          });
         }}
         onPlatformChange={(value) => {
-          setPlatform(value);
-          setPage(1);
+          void navigate({
+            to: "/games",
+            search: {
+              ...routeSearch,
+              platform: value === "ALL" ? undefined : value,
+              page: undefined,
+            },
+          });
         }}
         onClear={clearFilters}
       />
@@ -41,7 +51,12 @@ export function GamesPage() {
         query={gamesQuery}
         page={page}
         hasActiveFilters={hasActiveFilters}
-        onPageChange={setPage}
+        onPageChange={(nextPage) => {
+          void navigate({
+            to: "/games",
+            search: { ...routeSearch, page: nextPage === 1 ? undefined : nextPage },
+          });
+        }}
         onClearFilters={clearFilters}
       />
     </div>

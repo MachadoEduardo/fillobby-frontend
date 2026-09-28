@@ -1,5 +1,6 @@
-import { useState } from "react";
 import type { Group } from "@/lib/api-types";
+import { useEffect } from "react";
+import type { GroupSearch } from "@/features/groups/group-detail-page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HistoryTab } from "@/features/groups/components/history/history-tab";
 import { MembersTab } from "@/features/groups/components/members/members-tab";
@@ -9,15 +10,30 @@ import { SettingsTab } from "@/features/groups/components/settings/settings-tab"
 const TAB_TRIGGER_CLASS =
   "shrink-0 rounded-none border-b-2 border-transparent px-1 py-3 data-[state=active]:border-signal data-[state=active]:bg-transparent data-[state=active]:shadow-none";
 
-type GroupTab = "queue" | "members" | "history" | "settings";
-
-export function GroupDetailTabs({ group }: { group: Group }) {
+export function GroupDetailTabs({
+  group,
+  search,
+  onSearchChange,
+}: {
+  group: Group;
+  search: GroupSearch;
+  onSearchChange: (patch: Partial<GroupSearch>, replace?: boolean) => void;
+}) {
   const canManageGroup = group.role === "OWNER" || group.role === "ADMIN";
-  const [activeTab, setActiveTab] = useState<GroupTab>("queue");
+  const activeTab = search.tab ?? "queue";
   const visibleActiveTab = !canManageGroup && activeTab === "settings" ? "queue" : activeTab;
 
+  useEffect(() => {
+    if (!canManageGroup && activeTab === "settings") onSearchChange({ tab: undefined }, true);
+  }, [activeTab, canManageGroup, onSearchChange]);
+
   return (
-    <Tabs value={visibleActiveTab} onValueChange={(value) => setActiveTab(value as GroupTab)}>
+    <Tabs
+      value={visibleActiveTab}
+      onValueChange={(value) =>
+        onSearchChange({ tab: value === "queue" ? undefined : (value as GroupSearch["tab"]) })
+      }
+    >
       <TabsList
         aria-label="Seções do grupo"
         className="sticky top-0 z-10 h-auto w-full justify-start gap-5 overflow-x-auto rounded-none border-b bg-background/95 p-0 backdrop-blur"
@@ -39,17 +55,19 @@ export function GroupDetailTabs({ group }: { group: Group }) {
       </TabsList>
 
       <TabsContent value="queue" className="mt-6">
-        <QueueTab group={group} />
+        {visibleActiveTab === "queue" && <QueueTab group={group} />}
       </TabsContent>
       <TabsContent value="members" className="mt-6">
-        <MembersTab group={group} />
+        {visibleActiveTab === "members" && <MembersTab group={group} />}
       </TabsContent>
       <TabsContent value="history" className="mt-6">
-        <HistoryTab group={group} />
+        {visibleActiveTab === "history" && (
+          <HistoryTab group={group} search={search} onSearchChange={onSearchChange} />
+        )}
       </TabsContent>
       {canManageGroup && (
         <TabsContent value="settings" className="mt-6">
-          <SettingsTab group={group} />
+          {visibleActiveTab === "settings" && <SettingsTab group={group} />}
         </TabsContent>
       )}
     </Tabs>

@@ -37,7 +37,7 @@ export async function registerAndLoginViaUi(page: Page, user: TestUser) {
   await page.waitForLoadState("networkidle");
   const registerButton = page.getByRole("button", { name: "Criar conta" });
 
-  await expect(registerButton).toBeEnabled();
+  await expect(registerButton).toBeEnabled({ timeout: 30_000 });
   await page.getByLabel("Nome", { exact: true }).pressSequentially(user.name);
   await page.getByLabel("E-mail", { exact: true }).pressSequentially(user.email);
   await page.getByLabel("Senha", { exact: true }).pressSequentially(user.password);

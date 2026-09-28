@@ -65,6 +65,17 @@ export function VotingRoundsPanel({
 
   return (
     <section aria-label="Votação do grupo" className="space-y-3">
+      {rounds.isError && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+        >
+          <span>Não foi possível atualizar a votação; exibindo dados anteriores.</span>
+          <Button type="button" variant="ghost" size="sm" onClick={() => void rounds.refetch()}>
+            Tentar novamente
+          </Button>
+        </div>
+      )}
       {active ? (
         <ActiveRound groupId={group.id} round={active} isAdmin={isAdmin} onChange={refresh} />
       ) : isAdmin && hasLegacyVoting ? (

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, CircleAlert, Gamepad2, LoaderCircle, X } from "lucide-react";
-import { useState } from "react";
+import { DataRefreshStatus } from "@/components/data-refresh-status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,17 +16,22 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { HistoryParticipants } from "@/features/groups/components/people-roster";
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
+import type { GroupSearch } from "@/features/groups/group-detail-page";
 import { api, resolveApiAssetUrl } from "@/lib/api";
 import type { Group, QueueItem } from "@/lib/api-types";
 import { GROUP_LIVE_REFRESH_MS } from "@/lib/query-config";
 import { queryKeys } from "@/lib/query-keys";
 
-export function HistoryTab({ group }: { group: Group }) {
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [gameId, setGameId] = useState("");
-  const [participantId, setParticipantId] = useState("");
-  const [page, setPage] = useState(1);
+export function HistoryTab({
+  group,
+  search,
+  onSearchChange,
+}: {
+  group: Group;
+  search: GroupSearch;
+  onSearchChange: (patch: Partial<GroupSearch>) => void;
+}) {
+  const { from = "", to = "", gameId = "", participantId = "", page = 1 } = search;
   const hasActiveFilters = Boolean(from || to || gameId || participantId);
   const invalidDateRange = Boolean(from && to && from > to);
 
@@ -37,7 +42,7 @@ export function HistoryTab({ group }: { group: Group }) {
   const membersQuery = useQuery({
     queryKey: queryKeys.members.list(group.id),
     queryFn: () => api.groups.listMembers(group.id, { limit: 100 }),
-    refetchInterval: GROUP_LIVE_REFRESH_MS,
+    refetchInterval: GROUP_LIVE_REFRESH_MS * 6,
     refetchIntervalInBackground: false,
   });
   const historyQuery = useQuery({
@@ -58,21 +63,28 @@ export function HistoryTab({ group }: { group: Group }) {
         limit: 20,
       }),
     enabled: !invalidDateRange,
-    placeholderData: (previousData) => previousData,
-    refetchInterval: GROUP_LIVE_REFRESH_MS,
+    refetchInterval: GROUP_LIVE_REFRESH_MS * 6,
     refetchIntervalInBackground: false,
   });
 
   function clearFilters() {
-    setFrom("");
-    setTo("");
-    setGameId("");
-    setParticipantId("");
-    setPage(1);
+    onSearchChange({
+      from: undefined,
+      to: undefined,
+      gameId: undefined,
+      participantId: undefined,
+      page: undefined,
+    });
   }
 
   return (
     <div className="space-y-5">
+      <DataRefreshStatus
+        updatedAt={historyQuery.dataUpdatedAt}
+        error={historyQuery.isError}
+        fetching={historyQuery.isFetching}
+        onRefresh={() => void historyQuery.refetch()}
+      />
       <div>
         <h2 className="text-xl font-semibold">Partidas concluídas</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -102,8 +114,7 @@ export function HistoryTab({ group }: { group: Group }) {
                 value={from}
                 aria-invalid={invalidDateRange}
                 onChange={(event) => {
-                  setFrom(event.target.value);
-                  setPage(1);
+                  onSearchChange({ from: event.target.value || undefined, page: undefined });
                 }}
               />
             </div>
@@ -118,8 +129,7 @@ export function HistoryTab({ group }: { group: Group }) {
                 value={to}
                 aria-invalid={invalidDateRange}
                 onChange={(event) => {
-                  setTo(event.target.value);
-                  setPage(1);
+                  onSearchChange({ to: event.target.value || undefined, page: undefined });
                 }}
               />
             </div>
@@ -131,8 +141,7 @@ export function HistoryTab({ group }: { group: Group }) {
                 value={gameId || "ALL"}
                 disabled={gamesQuery.isLoading || gamesQuery.isError}
                 onValueChange={(value) => {
-                  setGameId(value === "ALL" ? "" : value);
-                  setPage(1);
+                  onSearchChange({ gameId: value === "ALL" ? undefined : value, page: undefined });
                 }}
               >
                 <SelectTrigger id="history-game">
@@ -156,8 +165,10 @@ export function HistoryTab({ group }: { group: Group }) {
                 value={participantId || "ALL"}
                 disabled={membersQuery.isLoading || membersQuery.isError}
                 onValueChange={(value) => {
-                  setParticipantId(value === "ALL" ? "" : value);
-                  setPage(1);
+                  onSearchChange({
+                    participantId: value === "ALL" ? undefined : value,
+                    page: undefined,
+                  });
                 }}
               >
                 <SelectTrigger id="history-participant">
@@ -261,7 +272,7 @@ export function HistoryTab({ group }: { group: Group }) {
             size="sm"
             className="w-full bg-transparent sm:w-auto"
             disabled={page <= 1 || historyQuery.isFetching}
-            onClick={() => setPage((current) => current - 1)}
+            onClick={() => onSearchChange({ page: page - 1 === 1 ? undefined : page - 1 })}
           >
             <ChevronLeft /> Anterior
           </Button>
@@ -274,7 +285,7 @@ export function HistoryTab({ group }: { group: Group }) {
             size="sm"
             className="w-full bg-transparent sm:w-auto"
             disabled={page >= historyQuery.data.meta.totalPages || historyQuery.isFetching}
-            onClick={() => setPage((current) => current + 1)}
+            onClick={() => onSearchChange({ page: page + 1 })}
           >
             Próxima <ChevronRight />
           </Button>

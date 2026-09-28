@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, CircleAlert, Gamepad2, LoaderCircle } from "
 import type { ReactNode } from "react";
 import FadeContent from "@/components/fade-content";
 import { Button } from "@/components/ui/button";
+import { DataRefreshStatus } from "@/components/data-refresh-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GameCard } from "@/features/games/components/game-card";
 import { getGamesListErrorMessage } from "@/features/games/game-errors";
@@ -30,7 +31,7 @@ export function GamesCatalog({
 }: GamesCatalogProps) {
   if (query.isLoading) return <GamesCatalogSkeleton />;
 
-  if (query.error) {
+  if (query.error && !query.data) {
     return (
       <CatalogFade>
         <div className="rounded-xl border bg-card/70 px-5 py-10 text-center">
@@ -58,6 +59,12 @@ export function GamesCatalog({
   if (query.data.games.length === 0) {
     return (
       <CatalogFade>
+        <DataRefreshStatus
+          updatedAt={query.dataUpdatedAt}
+          error={query.isError}
+          fetching={query.isFetching}
+          onRefresh={() => void query.refetch()}
+        />
         <EmptyCatalog hasActiveFilters={hasActiveFilters} onClearFilters={onClearFilters} />
       </CatalogFade>
     );
@@ -68,6 +75,12 @@ export function GamesCatalog({
   return (
     <CatalogFade>
       <section aria-labelledby="games-catalog-heading">
+        <DataRefreshStatus
+          updatedAt={query.dataUpdatedAt}
+          error={query.isError}
+          fetching={query.isFetching}
+          onRefresh={() => void query.refetch()}
+        />
         <div className="mb-4 flex min-h-8 items-center justify-between gap-4">
           <div>
             <h2 id="games-catalog-heading" className="text-sm font-semibold">

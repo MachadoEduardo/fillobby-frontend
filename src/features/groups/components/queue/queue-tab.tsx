@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, Gamepad2, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DataRefreshStatus } from "@/components/data-refresh-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
 import { QueueItemCard } from "@/features/groups/components/queue/queue-item-card";
@@ -21,6 +22,12 @@ export function QueueTab({ group }: { group: Group }) {
 
   return (
     <div className="space-y-5">
+      <DataRefreshStatus
+        updatedAt={queueQuery.dataUpdatedAt}
+        error={false}
+        fetching={queueQuery.isFetching}
+        onRefresh={() => void queueQuery.refetch()}
+      />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Decisão em andamento</p>

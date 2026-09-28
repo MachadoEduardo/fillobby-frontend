@@ -14,7 +14,7 @@ export function groupDetailQuery(groupId: string) {
   return queryOptions({
     queryKey: queryKeys.group.detail(groupId),
     queryFn: () => api.groups.get(groupId),
-    refetchInterval: GROUP_LIVE_REFRESH_MS,
+    refetchInterval: GROUP_LIVE_REFRESH_MS * 6,
     refetchIntervalInBackground: false,
   });
 }

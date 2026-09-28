@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, LoaderCircle, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DataRefreshStatus } from "@/components/data-refresh-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
 import { MemberRow } from "@/features/groups/components/members/member-row";
@@ -15,19 +16,28 @@ export function MembersTab({ group }: { group: Group }) {
   const membersQuery = useQuery({
     queryKey: queryKeys.members.list(group.id),
     queryFn: () => api.groups.listMembers(group.id, { limit: 100 }),
-    refetchInterval: GROUP_LIVE_REFRESH_MS,
+    refetchInterval: GROUP_LIVE_REFRESH_MS * 6,
     refetchIntervalInBackground: false,
   });
   const removedMembersQuery = useQuery({
     queryKey: queryKeys.members.removed(group.id),
     queryFn: () => api.groups.listMembers(group.id, { limit: 100, status: "REMOVED" }),
     enabled: canManageMembers,
-    refetchInterval: GROUP_LIVE_REFRESH_MS,
+    refetchInterval: GROUP_LIVE_REFRESH_MS * 6,
     refetchIntervalInBackground: false,
   });
 
   return (
     <div className="space-y-6">
+      <DataRefreshStatus
+        updatedAt={membersQuery.dataUpdatedAt}
+        error={membersQuery.isError || removedMembersQuery.isError}
+        fetching={membersQuery.isFetching}
+        onRefresh={() => {
+          void membersQuery.refetch();
+          if (canManageMembers) void removedMembersQuery.refetch();
+        }}
+      />
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold">Pessoas do grupo</h2>
