@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useIsFetching } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Library, LogOut, UserRound, Users } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -15,6 +16,7 @@ const navigationItems = [
 ] as const;
 
 const SIDEBAR_STORAGE_KEY = "fillobby-sidebar-collapsed";
+const POLLING_INDICATOR_EXIT_DELAY_MS = 350;
 
 type AppShellProps = {
   user: PublicUser | null;
@@ -42,6 +44,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
 
   return (
     <div className="app-page min-h-screen">
+      <PollingIndicator />
       <DesktopSidebar
         pathname={pathname}
         user={user}
@@ -57,6 +60,33 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
         </main>
       </div>
     </div>
+  );
+}
+
+function PollingIndicator() {
+  const refreshing = useIsFetching({
+    predicate: (query) => query.state.dataUpdatedAt > 0,
+  });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (refreshing) {
+      setVisible(true);
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => setVisible(false), POLLING_INDICATOR_EXIT_DELAY_MS);
+    return () => window.clearTimeout(timeoutId);
+  }, [refreshing]);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      data-testid="polling-indicator"
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-primary motion-safe:animate-pulse"
+    />
   );
 }
 
