@@ -30,7 +30,6 @@ jobs:
       - name: Build production image
         run: >-
           docker build --target production
-          --build-arg VITE_API_URL=http://localhost:3000
           --tag fillobby-frontend:ci .
       - name: Checkout backend contract
         uses: actions/checkout@v4
@@ -73,14 +72,14 @@ jobs:
         working-directory: fillobby-frontend
 
       - name: Start isolated E2E stack
-        run: docker compose up --build --detach --wait
+        run: docker compose --env-file .env.e2e up --build --detach --wait
         working-directory: fillobby-backend
 
       - name: Wait for the web application
         shell: bash
         run: |
           for attempt in {1..30}; do
-            if curl --fail --silent http://localhost:5173 >/dev/null; then
+            if curl --fail --silent http://localhost:5174 >/dev/null; then
               exit 0
             fi
             sleep 2
@@ -91,12 +90,12 @@ jobs:
         run: npm run test:e2e
         working-directory: fillobby-frontend
         env:
-          E2E_BASE_URL: http://localhost:5173
-          E2E_API_URL: http://127.0.0.1:3000
+          E2E_BASE_URL: http://localhost:5174
+          E2E_API_URL: http://127.0.0.1:3100
 
       - name: Show container logs on failure
         if: failure()
-        run: docker compose logs --no-color
+        run: docker compose --env-file .env.e2e logs --no-color
         working-directory: fillobby-backend
 
       - name: Upload E2E diagnostics
@@ -112,5 +111,5 @@ jobs:
 
       - name: Stop isolated E2E stack
         if: always()
-        run: docker compose down --volumes --remove-orphans
+        run: docker compose --env-file .env.e2e down --volumes --remove-orphans
         working-directory: fillobby-backend

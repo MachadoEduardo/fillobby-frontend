@@ -47,9 +47,57 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+async function proxyApiRequest(request: Request): Promise<Response> {
+  const target =
+    process.env.API_PROXY_TARGET ??
+    (process.env.NODE_ENV === "production"
+      ? "https://fillobby-backend.onrender.com"
+      : "http://localhost:3000");
+  const url = new URL(request.url);
+  const destination = new URL(`${url.pathname}${url.search}`, target);
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.delete("connection");
+  headers.delete("content-length");
+
+  try {
+    const proxied = await fetch(destination, {
+      method: request.method,
+      headers,
+      body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
+      duplex: "half",
+      redirect: "manual",
+    } as RequestInit & { duplex: "half" });
+    const responseHeaders = new Headers(proxied.headers);
+    responseHeaders.delete("content-encoding");
+    responseHeaders.delete("content-length");
+    responseHeaders.delete("transfer-encoding");
+    return new Response(proxied.body, {
+      status: proxied.status,
+      statusText: proxied.statusText,
+      headers: responseHeaders,
+    });
+  } catch {
+    return Response.json(
+      {
+        success: false,
+        error: {
+          code: "UPSTREAM_UNAVAILABLE",
+          message: "Serviço indisponível. Tente novamente.",
+          details: [],
+        },
+      },
+      { status: 502 },
+    );
+  }
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname.startsWith("/api/")) {
+        return proxyApiRequest(request);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

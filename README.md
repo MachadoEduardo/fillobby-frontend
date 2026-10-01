@@ -148,15 +148,15 @@ Copy-Item .env.example .env
 
 | Variável       | Obrigatória | Exemplo                 | Finalidade          |
 | -------------- | ----------- | ----------------------- | ------------------- |
-| `VITE_API_URL` | Sim         | `http://localhost:3000` | URL base do backend |
+| `API_PROXY_TARGET` | Sim em produção | `https://fillobby-backend.onrender.com` | Destino do proxy `/api` no servidor |
 
 Para consumir a API publicada:
 
 ```env
-VITE_API_URL=https://fillobby-backend.onrender.com
+API_PROXY_TARGET=https://fillobby-backend.onrender.com
 ```
 
-Não inclua barra no final da URL.
+O navegador acessa `/api` no domínio do frontend; o servidor encaminha as chamadas ao backend.
 
 ## Execução
 
@@ -245,7 +245,7 @@ npm run dev
 O arquivo `.env` do frontend deve conter:
 
 ```env
-VITE_API_URL=http://localhost:3000
+API_PROXY_TARGET=http://localhost:3000
 ```
 
 ### Testes E2E
@@ -317,7 +317,7 @@ O projeto usa o preset da Vercel no TanStack Start. A variável `NITRO_PRESET` �
 
 1. importe o repositório na Vercel;
 2. mantenha o comando de build `npm run build`;
-3. configure `VITE_API_URL` com a URL pública do backend;
+3. configure `API_PROXY_TARGET` com a URL pública do backend; remova a antiga `VITE_API_URL`;
 4. faça o deploy;
 5. configure a URL gerada como `FRONTEND_URL` no backend;
 6. faça novo deploy do backend caso a origem tenha mudado.
