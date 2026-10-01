@@ -1,6 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Camera, Gamepad2, Palette, ShieldCheck, Joystick, Trash2, FileUser, UserRound } from "lucide-react";
+import {
+  Camera,
+  Gamepad2,
+  Palette,
+  ShieldCheck,
+  Joystick,
+  Trash2,
+  FileUser,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +41,8 @@ function passwordErrorsFrom(details: ErrorDetail[]): PasswordErrors {
 }
 
 export function ProfilePage() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
+  const navigate = useNavigate();
   const { theme } = useTheme();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,6 +56,8 @@ export function ProfilePage() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordErrors, setPasswordErrors] = useState<PasswordErrors>({});
+  const [accountPassword, setAccountPassword] = useState("");
+  const [accountBusy, setAccountBusy] = useState(false);
   const [preferredPlatforms, setPreferredPlatforms] = useState<Platform[]>(
     user?.preferredPlatforms ?? [],
   );
@@ -96,6 +109,12 @@ export function ProfilePage() {
       setConfirmPassword("");
       setPasswordErrors({});
       toast.success("Senha atualizada com sucesso.");
+      try {
+        await logout();
+      } catch {
+        /* The server already revoked the session. */
+      }
+      navigate({ to: "/login", replace: true });
     } catch (error) {
       if (error instanceof ApiError && error.details.length > 0) {
         setPasswordErrors(passwordErrorsFrom(error.details));
@@ -182,6 +201,68 @@ export function ProfilePage() {
     }
   }
 
+  async function logoutEverywhere() {
+    setAccountBusy(true);
+    try {
+      await api.auth.logoutAll();
+      try {
+        await logout();
+      } catch {
+        /* The server already revoked the session. */
+      }
+      navigate({ to: "/login", replace: true });
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : "Não foi possível encerrar as sessões.",
+      );
+    } finally {
+      setAccountBusy(false);
+    }
+  }
+
+  async function downloadAccount() {
+    setAccountBusy(true);
+    try {
+      const data = await api.profile.exportAccount(accountPassword);
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "fillobby-conta.json";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setAccountPassword("");
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : "Não foi possível exportar sua conta.",
+      );
+    } finally {
+      setAccountBusy(false);
+    }
+  }
+
+  async function deactivate() {
+    if (!window.confirm("Desativar sua conta? Você precisará redefinir a senha para voltar."))
+      return;
+    setAccountBusy(true);
+    try {
+      await api.profile.deactivateAccount(accountPassword);
+      try {
+        await logout();
+      } catch {
+        /* The server already revoked the session. */
+      }
+      navigate({ to: "/login", replace: true });
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : "Não foi possível desativar a conta.",
+      );
+    } finally {
+      setAccountBusy(false);
+    }
+  }
+
   if (!user) return null;
 
   return (
@@ -227,7 +308,7 @@ export function ProfilePage() {
               <CardTitle className="flex items-center gap-2">
                 <Camera className="h-4 w-4 text-signal" />
                 Foto de perfil
-                </CardTitle>
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
@@ -268,7 +349,7 @@ export function ProfilePage() {
           <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Palette className="h-4 w-4 text-signal"/> Aparência
+                <Palette className="h-4 w-4 text-signal" /> Aparência
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -371,7 +452,7 @@ export function ProfilePage() {
 
       <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
         <CardHeader>
-          <div className="flex items-center gap-3">      
+          <div className="flex items-center gap-3">
             <div>
               <CardTitle className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-signal" />
@@ -461,6 +542,51 @@ export function ProfilePage() {
               {passwordSaving ? "Atualizando..." : "Atualizar senha"}
             </Button>
           </form>
+        </CardContent>
+      </Card>
+      <Card className="border-brand/12">
+        <CardHeader>
+          <CardTitle>Conta e sessões</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Gerencie o acesso aos seus dispositivos e seus dados.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <Button type="button" variant="outline" disabled={accountBusy} onClick={logoutEverywhere}>
+            Sair de todos os dispositivos
+          </Button>
+          <div className="space-y-2">
+            <Label htmlFor="account-password">Senha atual para exportar ou desativar</Label>
+            <PasswordInput
+              id="account-password"
+              value={accountPassword}
+              onChange={(event) => setAccountPassword(event.target.value)}
+              autoComplete="current-password"
+            />
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={accountBusy || !accountPassword}
+              onClick={downloadAccount}
+            >
+              Exportar meus dados
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={accountBusy || !accountPassword}
+              onClick={deactivate}
+            >
+              Desativar conta
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Antes de desativar, transfira a propriedade dos seus grupos. Você sairá dos grupos, mas
+            o histórico será preservado. Para voltar, recupere a senha e entre novamente por
+            convite.
+          </p>
         </CardContent>
       </Card>
     </div>
