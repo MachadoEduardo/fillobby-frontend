@@ -4,6 +4,7 @@ import {
   getStoredToken,
   getStoredUser,
   onUnauthorized,
+  refreshSession,
   setStoredToken,
   setStoredUser,
 } from "../src/lib/api";
@@ -24,6 +25,7 @@ const user: PublicUser = {
   email: "eduardo@example.com",
   avatarUrl: null,
   preferredPlatforms: ["PC"],
+  emailVerified: false,
 };
 
 describe("API client", () => {
@@ -34,12 +36,13 @@ describe("API client", () => {
     setStoredUser(null);
   });
 
-  it("stores and reads the authenticated session", () => {
+  it("keeps the access token in memory", () => {
     setStoredToken("token-123");
     setStoredUser(user);
 
     expect(getStoredToken()).toBe("token-123");
     expect(getStoredUser()).toEqual(user);
+    expect(window.localStorage.getItem("fillobby.token")).toBeNull();
   });
 
   it("logs out listeners when an authenticated request receives an invalid token", async () => {
@@ -68,6 +71,67 @@ describe("API client", () => {
     });
 
     expect(onSessionExpired).toHaveBeenCalledOnce();
+    expect(getStoredToken()).toBeNull();
+    unsubscribe();
+  });
+
+  it("does not restore a session cleared while renewal is in flight", async () => {
+    setStoredToken("old-token");
+    let complete!: (response: Response) => void;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            complete = resolve;
+          }),
+      ),
+    );
+
+    const pending = refreshSession();
+    setStoredToken(null);
+    setStoredUser(null);
+    complete(
+      new Response(JSON.stringify({ data: { token: "renewed-token", user } }), {
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    await pending;
+
+    expect(getStoredToken()).toBeNull();
+    expect(getStoredUser()).toBeNull();
+  });
+
+  it("clears the session when the retried request is still unauthorized", async () => {
+    setStoredToken("old-token");
+    const expired = vi.fn();
+    const unsubscribe = onUnauthorized(expired);
+    const unauthorized = () =>
+      new Response(
+        JSON.stringify({
+          error: {
+            code: "AUTH_TOKEN_INVALID",
+            message: "Sessão expirada.",
+            details: [],
+          },
+        }),
+        { status: 401, headers: { "Content-Type": "application/json" } },
+      );
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(unauthorized())
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ data: { token: "new-token", user } }), {
+            headers: { "Content-Type": "application/json" },
+          }),
+        )
+        .mockResolvedValueOnce(unauthorized()),
+    );
+
+    await expect(api.auth.me()).rejects.toMatchObject({ status: 401 });
+    expect(expired).toHaveBeenCalledOnce();
     expect(getStoredToken()).toBeNull();
     unsubscribe();
   });
@@ -136,13 +200,11 @@ describe("API client", () => {
     const file = new File(["image-bytes"], "avatar.png", { type: "image/png" });
 
     await expect(api.profile.uploadAvatar(file)).resolves.toEqual(user);
-    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toContain("/api/v1/profile/avatar");
-    expect(options.method).toBe("PUT");
-    expect(options.body).toBe(file);
-    expect(options.headers).toMatchObject({
-      "Content-Type": "image/png",
-      Authorization: "Bearer token-123",
-    });
+    const sent = fetchMock.mock.calls[0][0] as Request;
+    expect(sent.url).toContain("/api/v1/profile/avatar");
+    expect(sent.method).toBe("PUT");
+    expect(await sent.clone().text()).toBe("image-bytes");
+    expect(sent.headers.get("Content-Type")).toBe("image/png");
+    expect(sent.headers.get("Authorization")).toBe("Bearer token-123");
   });
 });

@@ -2,8 +2,8 @@ import createClient from "openapi-fetch";
 import type { paths } from "./generated/openapi";
 import type { ApiErrorPayload, Platform, PublicUser, QueueStatus } from "./api-types";
 
-const RAW_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3000";
-export const API_BASE_URL = RAW_BASE.replace(/\/+$/, "");
+export const API_BASE_URL =
+  typeof window === "undefined" ? "http://localhost:5173" : window.location.origin;
 
 export function resolveApiAssetUrl(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
@@ -14,32 +14,23 @@ export function resolveApiAssetUrl(value: string | null | undefined): string | u
   }
 }
 
-const TOKEN_KEY = "fillobby.token";
-const USER_KEY = "fillobby.user";
+let accessToken: string | null = null;
+let currentUser: PublicUser | null = null;
+let sessionVersion = 0;
+let refreshPromise: Promise<{ token: string; user: PublicUser } | null> | null = null;
 
 export function getStoredToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
+  return accessToken;
 }
 export function setStoredToken(token: string | null) {
-  if (typeof window === "undefined") return;
-  if (token) window.localStorage.setItem(TOKEN_KEY, token);
-  else window.localStorage.removeItem(TOKEN_KEY);
+  sessionVersion += 1;
+  accessToken = token;
 }
 export function getStoredUser(): PublicUser | null {
-  if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem(USER_KEY);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as PublicUser;
-  } catch {
-    return null;
-  }
+  return currentUser;
 }
 export function setStoredUser(user: PublicUser | null) {
-  if (typeof window === "undefined") return;
-  if (user) window.localStorage.setItem(USER_KEY, JSON.stringify(user));
-  else window.localStorage.removeItem(USER_KEY);
+  currentUser = user;
 }
 
 export class ApiError extends Error {
@@ -69,9 +60,64 @@ function buildUrl(path: string, query?: Query): string {
 
 // Listeners for unauthorized (401)
 const unauthorizedListeners = new Set<() => void>();
+const sessionListeners = new Set<(token: string, user: PublicUser) => void>();
 export function onUnauthorized(cb: () => void): () => void {
   unauthorizedListeners.add(cb);
   return () => unauthorizedListeners.delete(cb);
+}
+
+export function onSessionUpdated(cb: (token: string, user: PublicUser) => void): () => void {
+  sessionListeners.add(cb);
+  return () => sessionListeners.delete(cb);
+}
+
+export async function refreshSession() {
+  if (refreshPromise) return refreshPromise;
+  const version = sessionVersion;
+  refreshPromise = (async () => {
+    try {
+      const renew = () =>
+        fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+          method: "POST",
+          credentials: "same-origin",
+        });
+      // Cookies are shared by tabs; serialize rotation to avoid revoking a valid session.
+      const locks = globalThis.navigator?.locks;
+      const response = locks
+        ? await locks.request("fillobby.session.refresh", renew)
+        : await renew();
+      if (!response.ok) return null;
+      const payload = (await response.json()) as { data: { token: string; user: PublicUser } };
+      if (version !== sessionVersion) return null;
+      setStoredToken(payload.data.token);
+      setStoredUser(payload.data.user);
+      sessionListeners.forEach((listener) => listener(payload.data.token, payload.data.user));
+      return payload.data;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
+}
+
+async function fetchWithSession(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const original = new Request(input, { ...init, credentials: "same-origin" });
+  let response = await fetch(original.clone());
+  if (response.status !== 401 || !original.headers.has("Authorization")) return response;
+
+  const renewed = await refreshSession();
+  if (renewed) {
+    const headers = new Headers(original.headers);
+    headers.set("Authorization", `Bearer ${renewed.token}`);
+    response = await fetch(new Request(original, { headers }));
+    if (response.status !== 401) return response;
+  }
+  setStoredToken(null);
+  setStoredUser(null);
+  unauthorizedListeners.forEach((listener) => listener());
+  return response;
 }
 
 interface RequestOptions {
@@ -100,7 +146,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
 
   let response: Response;
   try {
-    response = await fetch(buildUrl(path, query), {
+    response = await fetchWithSession(buildUrl(path, query), {
       method,
       headers,
       body: rawBody ?? (body !== undefined ? JSON.stringify(body) : undefined),
@@ -132,13 +178,6 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
       message: `Erro ${response.status}.`,
       details: [],
     };
-    const isInvalidSession =
-      payload.code === "AUTH_TOKEN_REQUIRED" || payload.code === "AUTH_TOKEN_INVALID";
-    if (response.status === 401 && auth && isInvalidSession) {
-      setStoredToken(null);
-      setStoredUser(null);
-      unauthorizedListeners.forEach((cb) => cb());
-    }
     throw new ApiError(response.status, payload);
   }
 
@@ -147,7 +186,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
 
 const client = createClient<paths>({
   baseUrl: API_BASE_URL,
-  fetch: (input) => fetch(input),
+  fetch: (input) => fetchWithSession(input),
 });
 
 client.use({
@@ -162,7 +201,6 @@ client.use({
 
 async function unwrap<T extends { success: true; data: unknown }>(
   result: Promise<{ data?: T; error?: unknown; response: Response }>,
-  auth = true,
 ): Promise<T extends { success: true; data: infer D } ? D : never> {
   let resolved: Awaited<typeof result>;
   try {
@@ -183,15 +221,6 @@ async function unwrap<T extends { success: true; data: unknown }>(
     message: `Erro ${resolved.response.status}.`,
     details: [],
   };
-  if (
-    auth &&
-    resolved.response.status === 401 &&
-    (payload.code === "AUTH_TOKEN_REQUIRED" || payload.code === "AUTH_TOKEN_INVALID")
-  ) {
-    setStoredToken(null);
-    setStoredUser(null);
-    unauthorizedListeners.forEach((cb) => cb());
-  }
   throw new ApiError(resolved.response.status, payload);
 }
 
@@ -200,11 +229,20 @@ export const api = {
   auth: {
     register: (
       input: paths["/api/v1/auth/register"]["post"]["requestBody"]["content"]["application/json"],
-    ) => unwrap(client.POST("/api/v1/auth/register", { body: input }), false),
+    ) => unwrap(client.POST("/api/v1/auth/register", { body: input })),
     login: (
       input: paths["/api/v1/auth/login"]["post"]["requestBody"]["content"]["application/json"],
-    ) => unwrap(client.POST("/api/v1/auth/login", { body: input }), false),
+    ) => unwrap(client.POST("/api/v1/auth/login", { body: input })),
     me: () => unwrap(client.GET("/api/v1/auth/me")),
+    refresh: refreshSession,
+    logout: () => unwrap(client.POST("/api/v1/auth/logout")),
+    logoutAll: () => unwrap(client.POST("/api/v1/auth/logout-all")),
+    resendVerification: () => unwrap(client.POST("/api/v1/auth/verify/resend")),
+    verifyEmail: (token: string) => unwrap(client.POST("/api/v1/auth/verify", { body: { token } })),
+    forgotPassword: (email: string) =>
+      unwrap(client.POST("/api/v1/auth/password/forgot", { body: { email } })),
+    resetPassword: (token: string, password: string) =>
+      unwrap(client.POST("/api/v1/auth/password/reset", { body: { token, password } })),
   },
 
   // ============ PROFILE ============
@@ -224,6 +262,10 @@ export const api = {
         contentType: file.type,
       }),
     removeAvatar: () => unwrap(client.DELETE("/api/v1/profile/avatar")),
+    exportAccount: (password: string) =>
+      unwrap(client.POST("/api/v1/profile/export", { body: { password } })),
+    deactivateAccount: (password: string) =>
+      unwrap(client.POST("/api/v1/profile/deactivate", { body: { password } })),
   },
 
   // ============ GROUPS ============

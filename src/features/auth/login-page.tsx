@@ -8,7 +8,7 @@ import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 export function LoginPage({ inviteCode }: { inviteCode?: string }) {
-  const { login } = useAuth();
+  const { login, isLoading } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -78,11 +78,16 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
         <Button
           type="submit"
           className="w-full bg-[#23B5D3] text-[#0F1C21] hover:bg-[#72D5E8]"
-          disabled={!isHydrated || isSubmitting}
+          disabled={!isHydrated || isLoading || isSubmitting}
         >
           {isSubmitting ? "Entrando..." : "Entrar"}
         </Button>
       </form>
+      <div className="mt-4 text-center">
+        <Link to="/forgot-password" className="text-sm text-primary hover:underline">
+          Esqueci minha senha
+        </Link>
+      </div>
     </AuthPageLayout>
   );
 }

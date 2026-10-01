@@ -10,9 +10,9 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import {
   api,
-  getStoredToken,
-  getStoredUser,
   onUnauthorized,
+  onSessionUpdated,
+  refreshSession,
   setStoredToken,
   setStoredUser,
 } from "./api";
@@ -25,7 +25,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<PublicUser>;
   updateUser: (user: PublicUser) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
 
@@ -33,11 +33,11 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<string | null>(() => getStoredToken());
-  const [user, setUser] = useState<PublicUser | null>(() => getStoredUser());
-  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredToken()));
+  const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const logout = useCallback(() => {
+  const clearSession = useCallback(() => {
     setStoredToken(null);
     setStoredUser(null);
     setToken(null);
@@ -45,39 +45,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.clear();
   }, [queryClient]);
 
+  const logout = useCallback(async () => {
+    try {
+      await api.auth.logout();
+    } finally {
+      clearSession();
+    }
+  }, [clearSession]);
+
   const updateUser = useCallback((nextUser: PublicUser) => {
     setStoredUser(nextUser);
     setUser(nextUser);
   }, []);
 
   const refresh = useCallback(async () => {
-    const currentToken = getStoredToken();
-    if (!currentToken) {
-      setUser(null);
-      setToken(null);
-      setIsLoading(false);
-      return;
-    }
     try {
-      const data = await api.auth.me();
-      setUser(data.user);
-      setStoredUser(data.user);
-      setToken(currentToken);
-    } catch {
-      // 401 handled globally
+      const data = await refreshSession();
+      if (data) {
+        setUser(data.user);
+        setToken(data.token);
+      } else {
+        clearSession();
+      }
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [clearSession]);
 
   useEffect(() => {
+    window.localStorage.removeItem("fillobby.token");
+    window.localStorage.removeItem("fillobby.user");
     void refresh();
-    const off = onUnauthorized(() => {
-      setToken(null);
-      setUser(null);
+    const off = onUnauthorized(clearSession);
+    const offSession = onSessionUpdated((nextToken, nextUser) => {
+      setToken(nextToken);
+      setUser(nextUser);
     });
-    return off;
-  }, [refresh]);
+    return () => {
+      off();
+      offSession();
+    };
+  }, [refresh, clearSession]);
 
   const login = useCallback(async (email: string, password: string) => {
     const data = await api.auth.login({ email, password });
