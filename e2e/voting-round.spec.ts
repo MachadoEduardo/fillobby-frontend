@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createTestUser, E2E_API_URL, registerViaApi } from "./support/users";
+import { createTestUser, E2E_API_URL, loginViaUi, registerViaApi } from "./support/users";
 
 test("desempata uma rodada e mantém a sugestão não escolhida", async ({ browser, request }) => {
   const owner = createTestUser("RoundOwner");
@@ -53,16 +53,10 @@ test("desempata uma rodada e mantém a sugestão não escolhida", async ({ brows
   const ownerContext = await browser.newContext();
   const voterContext = await browser.newContext();
   try {
-    await ownerContext.addInitScript(({ token, user }) => {
-      localStorage.setItem("fillobby.token", token);
-      localStorage.setItem("fillobby.user", JSON.stringify(user));
-    }, ownerSession);
-    await voterContext.addInitScript(({ token, user }) => {
-      localStorage.setItem("fillobby.token", token);
-      localStorage.setItem("fillobby.user", JSON.stringify(user));
-    }, voterSession);
     const ownerPage = await ownerContext.newPage();
     const voterPage = await voterContext.newPage();
+    await loginViaUi(ownerPage, owner);
+    await loginViaUi(voterPage, voter);
     await ownerPage.goto(`/groups/${group.id}`);
     await ownerPage.getByRole("button", { name: "Iniciar votação", exact: true }).click();
     const startDialog = ownerPage.getByRole("dialog", { name: "Escolher jogos da votação" });

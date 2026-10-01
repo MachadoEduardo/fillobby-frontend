@@ -34,7 +34,6 @@ export async function registerViaApi(request: APIRequestContext, user: TestUser)
 
 export async function registerAndLoginViaUi(page: Page, user: TestUser) {
   await page.goto("/register");
-  await page.waitForLoadState("networkidle");
   const registerButton = page.getByRole("button", { name: "Criar conta" });
 
   await expect(registerButton).toBeEnabled({ timeout: 30_000 });
@@ -55,12 +54,11 @@ export async function registerAndLoginViaUi(page: Page, user: TestUser) {
 
 export async function loginViaUi(page: Page, user: TestUser) {
   await page.goto("/login");
-  await page.waitForLoadState("networkidle");
   const emailField = page.getByLabel("E-mail", { exact: true });
   const passwordField = page.getByLabel("Senha", { exact: true });
   const submitButton = page.getByRole("button", { name: "Entrar", exact: true });
 
-  await expect(submitButton).toBeEnabled();
+  await expect(submitButton).toBeEnabled({ timeout: 30_000 });
   await emailField.clear();
   await passwordField.clear();
   await emailField.pressSequentially(user.email);

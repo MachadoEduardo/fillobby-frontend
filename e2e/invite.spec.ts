@@ -32,7 +32,6 @@ test("aceita um convite por link após cadastro e login, sem entrar automaticame
   await expect(page.getByRole("heading", { name: "Convite para um grupo" })).toBeVisible();
   await page.getByRole("link", { name: "Criar conta" }).click();
   await expect(page).toHaveURL(new RegExp(`/register\\?invite=${group.inviteCode}$`));
-  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("button", { name: "Criar conta" })).toBeEnabled();
   await page.getByLabel("Nome", { exact: true }).fill(guest.name);
   await page.getByLabel("E-mail", { exact: true }).fill(guest.email);
@@ -53,7 +52,6 @@ test("aceita um convite por link após cadastro e login, sem entrar automaticame
   expect((await registration).ok()).toBe(true);
 
   await expect(page).toHaveURL(new RegExp(`/login\\?invite=${group.inviteCode}$`));
-  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeEnabled();
   await page.getByLabel("E-mail", { exact: true }).fill(guest.email);
   await page.getByLabel("Senha", { exact: true }).fill(guest.password);

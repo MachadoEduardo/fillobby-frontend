@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createTestUser, E2E_API_URL, registerViaApi } from "./support/users";
+import { createTestUser, E2E_API_URL, loginViaUi, registerViaApi } from "./support/users";
 
 test("preserva aba e filtros do grupo ao compartilhar o link e voltar", async ({
   page,
@@ -18,10 +18,7 @@ test("preserva aba e filtros do grupo ao compartilhar o link e voltar", async ({
   });
   expect(created.ok(), await created.text()).toBe(true);
   const groupId = (await created.json()).data.id;
-  await page.addInitScript(({ token, user }) => {
-    localStorage.setItem("fillobby.token", token);
-    localStorage.setItem("fillobby.user", JSON.stringify(user));
-  }, session);
+  await loginViaUi(page, user);
 
   await page.goto(`/groups/${groupId}`);
   await expect(page.getByRole("tab", { name: "Fila" })).toBeVisible({ timeout: 30_000 });
@@ -63,11 +60,7 @@ test("preserva filtros do catálogo no link e no histórico do navegador", async
     data: { email: user.email, password: user.password },
   });
   expect(login.ok(), await login.text()).toBe(true);
-  const session = (await login.json()).data as { token: string; user: unknown };
-  await page.addInitScript(({ token, user }) => {
-    localStorage.setItem("fillobby.token", token);
-    localStorage.setItem("fillobby.user", JSON.stringify(user));
-  }, session);
+  await loginViaUi(page, user);
 
   await page.goto("/games");
   await expect(page.getByLabel("Buscar por título")).toBeVisible({ timeout: 30_000 });

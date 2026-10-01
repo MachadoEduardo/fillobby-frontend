@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createTestUser, E2E_API_URL, registerViaApi } from "./support/users";
+import { createTestUser, E2E_API_URL, loginViaUi, registerViaApi } from "./support/users";
 
 test("permite inscrição e saída voluntária antes da partida", async ({ browser, request }) => {
   const owner = createTestUser("ParticipationOwner");
@@ -72,17 +72,10 @@ test("permite inscrição e saída voluntária antes da partida", async ({ brows
   const ownerContext = await browser.newContext();
   const memberContext = await browser.newContext();
   try {
-    for (const [context, session] of [
-      [ownerContext, ownerSession],
-      [memberContext, memberSession],
-    ] as const) {
-      await context.addInitScript(({ token, user }) => {
-        localStorage.setItem("fillobby.token", token);
-        localStorage.setItem("fillobby.user", JSON.stringify(user));
-      }, session);
-    }
     const ownerPage = await ownerContext.newPage();
     const memberPage = await memberContext.newPage();
+    await loginViaUi(ownerPage, owner);
+    await loginViaUi(memberPage, member);
     await ownerPage.goto(`/groups/${group.id}`);
     const ownerCard = ownerPage.getByRole("article", { name: `Jogo na fila: ${gameTitle}` });
     await ownerCard.getByRole("button", { name: "Permitir inscrições" }).click();
