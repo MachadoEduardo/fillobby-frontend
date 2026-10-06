@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -49,6 +50,7 @@ export function VotingRoundsPanel({
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.votingRounds.list(group.id) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.queue.list(group.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.gameSessions.root(group.id) });
   }
 
   if (rounds.isLoading)
@@ -80,8 +82,8 @@ export function VotingRoundsPanel({
         <ActiveRound groupId={group.id} round={active} isAdmin={isAdmin} onChange={refresh} />
       ) : isAdmin && hasLegacyVoting ? (
         <p className="rounded-lg border bg-muted/35 p-4 text-sm text-muted-foreground">
-          Finalize as votações antigas selecionando participantes ou cancelando os itens antes de
-          abrir uma rodada.
+          Finalize as votações antigas preparando uma partida ou cancelando os itens antes de abrir
+          uma rodada.
         </p>
       ) : isAdmin && hasSuggestions ? (
         <StartRoundDialog groupId={group.id} onChange={refresh} />
@@ -204,6 +206,7 @@ function ActiveRound({
   onChange: () => void;
 }) {
   const [closeOpen, setCloseOpen] = useState(false);
+  const navigate = useNavigate();
   const [chosen, setChosen] = useState("");
   const maxVotes = Math.max(...round.candidates.map((candidate) => candidate.voteCount));
   const leaders = round.candidates.filter((candidate) => candidate.voteCount === maxVotes);
@@ -215,6 +218,11 @@ function ActiveRound({
       setChosen("");
       onChange();
       toast.success("Resultado da votação registrado.");
+      void navigate({
+        to: "/groups/$groupId",
+        params: { groupId },
+        search: (previous) => ({ ...previous, tab: "sessions", sessionPage: undefined }),
+      });
     },
     onError: (error) => toast.error(actionError(error)),
   });

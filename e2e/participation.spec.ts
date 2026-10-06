@@ -76,13 +76,13 @@ test("permite inscrição e saída voluntária antes da partida", async ({ brows
     const memberPage = await memberContext.newPage();
     await loginViaUi(ownerPage, owner);
     await loginViaUi(memberPage, member);
-    await ownerPage.goto(`/groups/${group.id}`);
-    const ownerCard = ownerPage.getByRole("article", { name: `Jogo na fila: ${gameTitle}` });
+    await ownerPage.goto(`/groups/${group.id}?tab=sessions`);
+    const ownerCard = ownerPage.getByRole("article", { name: `Partida: ${gameTitle}` });
     await ownerCard.getByRole("button", { name: "Permitir inscrições" }).click();
     await expect(ownerCard.getByRole("button", { name: "Fechar inscrições" })).toBeVisible();
 
-    await memberPage.goto(`/groups/${group.id}`);
-    const memberCard = memberPage.getByRole("article", { name: `Jogo na fila: ${gameTitle}` });
+    await memberPage.goto(`/groups/${group.id}?tab=sessions`);
+    const memberCard = memberPage.getByRole("article", { name: `Partida: ${gameTitle}` });
     await memberCard.getByRole("button", { name: "Quero jogar" }).click();
     await expect(memberCard.getByRole("button", { name: "Sair da partida" })).toBeVisible();
     await memberCard.getByRole("button", { name: "Estou pronto" }).click();

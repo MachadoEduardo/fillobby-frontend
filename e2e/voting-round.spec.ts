@@ -77,12 +77,13 @@ test("desempata uma rodada e mantém a sugestão não escolhida", async ({ brows
     await expect(closeDialog.getByText("Houve empate.")).toBeVisible();
     await closeDialog.getByText(titles[1], { exact: true }).click();
     await closeDialog.getByRole("button", { name: "Confirmar resultado" }).click();
+    await expect(ownerPage).toHaveURL(/tab=sessions/);
+    await expect(ownerPage.getByRole("article", { name: `Partida: ${titles[1]}` })).toBeVisible();
+    await ownerPage.getByRole("tab", { name: "Fila", exact: true }).click();
     await expect(ownerPage.getByText(`Vencedor: ${titles[1]}`, { exact: false })).toBeVisible();
     await expect(
-      ownerPage
-        .getByRole("article", { name: `Jogo na fila: ${titles[1]}` })
-        .getByText("A votação terminou.", { exact: false }),
-    ).toBeVisible();
+      ownerPage.getByRole("article", { name: `Jogo na fila: ${titles[1]}` }),
+    ).toHaveCount(0);
     const losingItem = ownerPage.getByRole("article", { name: `Jogo na fila: ${titles[0]}` });
     await expect(losingItem.getByText("Sugerido", { exact: true })).toBeVisible();
     await expect(losingItem.getByText("0", { exact: true })).toBeVisible();

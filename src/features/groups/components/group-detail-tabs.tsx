@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HistoryTab } from "@/features/groups/components/history/history-tab";
 import { MembersTab } from "@/features/groups/components/members/members-tab";
 import { QueueTab } from "@/features/groups/components/queue/queue-tab";
+import { GameSessionsTab } from "@/features/game-sessions/game-sessions-tab";
 import { SettingsTab } from "@/features/groups/components/settings/settings-tab";
 
 const TAB_TRIGGER_CLASS =
@@ -41,6 +42,9 @@ export function GroupDetailTabs({
         <TabsTrigger value="queue" className={TAB_TRIGGER_CLASS}>
           Fila
         </TabsTrigger>
+        <TabsTrigger value="sessions" className={TAB_TRIGGER_CLASS}>
+          Partidas
+        </TabsTrigger>
         <TabsTrigger value="members" className={TAB_TRIGGER_CLASS}>
           Membros
         </TabsTrigger>
@@ -56,6 +60,15 @@ export function GroupDetailTabs({
 
       <TabsContent value="queue" className="mt-6">
         {visibleActiveTab === "queue" && <QueueTab group={group} />}
+      </TabsContent>
+      <TabsContent value="sessions" className="mt-6">
+        {visibleActiveTab === "sessions" && (
+          <GameSessionsTab
+            group={group}
+            page={search.sessionPage ?? 1}
+            onPageChange={(page) => onSearchChange({ sessionPage: page === 1 ? undefined : page })}
+          />
+        )}
       </TabsContent>
       <TabsContent value="members" className="mt-6">
         {visibleActiveTab === "members" && <MembersTab group={group} />}

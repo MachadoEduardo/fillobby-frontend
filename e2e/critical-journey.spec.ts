@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createTestUser, registerAndLoginViaUi } from "./support/users";
+import { createTestUser, E2E_API_URL, registerAndLoginViaUi } from "./support/users";
 
-test("conclui o fluxo central de uma partida entre dois membros", async ({ browser }) => {
+test("conclui o fluxo central de uma partida entre dois membros", async ({ browser, request }) => {
   const ownerContext = await browser.newContext();
   const memberContext = await browser.newContext();
   const ownerPage = await ownerContext.newPage();
@@ -89,7 +89,7 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
         .getByRole("dialog", { name: "Encerrar votação?" })
         .getByRole("button", { name: "Confirmar resultado" })
         .click();
-      await queueItem(ownerPage, gameName)
+      await sessionItem(ownerPage, gameName)
         .getByRole("button", { name: "Selecionar participantes" })
         .click();
       const participantsDialog = ownerPage.getByRole("dialog", {
@@ -98,21 +98,44 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
       await participantsDialog.getByRole("checkbox", { name: owner.name }).check();
       await participantsDialog.getByRole("checkbox", { name: member.name }).check();
       await participantsDialog.getByRole("button", { name: "Salvar participantes" }).click();
-      await expect(queueItem(ownerPage, gameName).getByText("0/2")).toBeVisible();
+      await expect(sessionItem(ownerPage, gameName).getByText("0/2 prontos")).toBeVisible();
     });
 
     await test.step("confirmar prontidão, jogar e concluir a partida", async () => {
-      await queueItem(ownerPage, gameName).getByRole("button", { name: "Estou pronto" }).click();
+      await sessionItem(ownerPage, gameName).getByRole("button", { name: "Estou pronto" }).click();
 
-      await memberPage.reload();
-      await queueItem(memberPage, gameName).getByRole("button", { name: "Estou pronto" }).click();
+      await expect(memberPage.getByRole("tab", { name: "Fila", exact: true })).toHaveAttribute(
+        "data-state",
+        "active",
+      );
+      await memberPage.getByRole("tab", { name: "Partidas", exact: true }).click();
+      await sessionItem(memberPage, gameName).getByRole("button", { name: "Estou pronto" }).click();
 
       await ownerPage.reload();
-      await queueItem(ownerPage, gameName).getByRole("button", { name: "Iniciar partida" }).click();
-      await queueItem(ownerPage, gameName)
+      const startedResponse = ownerPage.waitForResponse(
+        (response) => response.url().endsWith("/start") && response.request().method() === "POST",
+      );
+      await sessionItem(ownerPage, gameName)
+        .getByRole("button", { name: "Iniciar partida" })
+        .click();
+      const started = await startedResponse;
+      expect(started.ok()).toBe(true);
+      const gameId = (await started.json()).data.game.id;
+      const login = await request.post(`${E2E_API_URL}/api/v1/auth/login`, {
+        data: { email: owner.email, password: owner.password },
+      });
+      expect(login.ok()).toBe(true);
+      const token = (await login.json()).data.token;
+      const edited = await request.patch(`${E2E_API_URL}/api/v1/games/${gameId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { title: `${gameName} editado`, maxPlayers: 1 },
+      });
+      expect(edited.ok(), await edited.text()).toBe(true);
+      await expect(sessionItem(ownerPage, gameName)).toBeVisible();
+      await sessionItem(ownerPage, gameName)
         .getByRole("button", { name: "Concluir partida" })
         .click();
-      await expect(queueItem(ownerPage, gameName)).toHaveCount(0);
+      await expect(sessionItem(ownerPage, gameName)).toHaveCount(0);
     });
 
     await test.step("consultar a partida concluída no histórico", async () => {
@@ -133,4 +156,7 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
 
 function queueItem(page: Page, gameName: string): Locator {
   return page.getByRole("article", { name: `Jogo na fila: ${gameName}` });
+}
+function sessionItem(page: Page, gameName: string): Locator {
+  return page.getByRole("article", { name: `Partida: ${gameName}` });
 }

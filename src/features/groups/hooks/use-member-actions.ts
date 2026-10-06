@@ -16,6 +16,7 @@ export function useMemberActions(group: Group, member: Member) {
       queryKey: queryKeys.group.detail(group.id),
     });
     void queryClient.invalidateQueries({ queryKey: queryKeys.groups.all() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.gameSessions.root(group.id) });
   }
 
   const changeRole = useMutation({

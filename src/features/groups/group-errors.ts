@@ -2,9 +2,13 @@ import { ApiError } from "@/lib/api";
 
 export function getGroupLoadErrorMessage(
   error: unknown,
-  subject: "fila" | "membros" | "histórico" | "votos" | "jogos",
+  subject: "fila" | "membros" | "histórico" | "votos" | "jogos" | "partidas",
 ) {
   const labels = {
+    partidas: {
+      inline: "as partidas",
+      unavailable: "As partidas não puderam ser carregadas agora.",
+    },
     fila: {
       inline: "a fila",
       unavailable: "A fila não pôde ser carregada agora.",
