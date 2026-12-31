@@ -21,6 +21,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verificar a API e o banco de dados
+         * @description Consulta o banco de dados e responde em poucos segundos mesmo que ele
+         *     esteja fora do ar. Usado pela hospedagem e por monitores externos.
+         */
+        get: operations["checkHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -1297,6 +1318,14 @@ export interface components {
                 message: string;
             };
         };
+        DatabaseHealthSuccess: {
+            /** @constant */
+            success: true;
+            data: {
+                /** @constant */
+                status: "ok";
+            };
+        };
         UserSuccess: {
             /** @constant */
             success: true;
@@ -1662,6 +1691,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthSuccess"];
+                };
+            };
+        };
+    };
+    checkHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description API e banco de dados disponíveis. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatabaseHealthSuccess"];
+                };
+            };
+            /** @description Banco de dados indisponível. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
