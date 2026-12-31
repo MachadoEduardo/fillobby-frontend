@@ -886,7 +886,7 @@ export interface paths {
         get?: never;
         /**
          * Definir participantes
-         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         * @description Substitui a lista inteira, por isso responde 409 enquanto as inscrições estiverem abertas, como ocorre em toda partida nova. Nesse caso, use o PATCH, que preserva quem se inscreveu ao mesmo tempo. Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
          */
         put: operations["selectGameSessionParticipants"];
         post?: never;
@@ -1552,6 +1552,7 @@ export interface components {
             participantIds: components["schemas"]["ObjectId"][];
             /** @description Sempre é subconjunto de `participantIds`. */
             readyUserIds: components["schemas"]["ObjectId"][];
+            /** @description Indica se os membros podem se inscrever por conta própria. Começa ativo, e um administrador pode desativar. */
             selfEnrollmentEnabled: boolean;
             /** Format: date-time */
             startedAt: string | null;
