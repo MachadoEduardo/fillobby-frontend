@@ -276,10 +276,8 @@ export function ProfilePage() {
         )}
       </div>
 
-      <section className="dark relative overflow-hidden rounded-3xl bg-brand px-6 py-7 text-brand-foreground sm:px-8">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-white/8" />
-        <div className="pointer-events-none absolute -right-3 -top-8 h-36 w-36 rounded-full border border-signal/45" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+      <section className="dark rounded-3xl bg-brand px-6 py-7 text-brand-foreground sm:px-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <PersonAvatar person={user} className="h-28 w-28" />
           <div>
             <h2 className="mt-2 text-3xl font-bold tracking-[-0.04em]">{user.name}</h2>

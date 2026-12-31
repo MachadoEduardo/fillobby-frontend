@@ -28,10 +28,8 @@ export function GroupHeader({ group }: { group: Group }) {
   }
 
   return (
-    <section className="dark relative overflow-hidden rounded-3xl bg-brand p-3 text-brand-foreground sm:px-7 sm:py-8">
-      <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border border-white/8" />
-      <div className="pointer-events-none absolute -right-6 -top-10 h-40 w-40 rounded-full border border-signal/45" />
-      <div className="relative flex flex-wrap items-start gap-x-1 gap-y-2 sm:gap-4">
+    <section className="dark rounded-3xl bg-brand p-3 text-brand-foreground sm:px-7 sm:py-8">
+      <div className="flex flex-wrap items-start gap-x-1 gap-y-2 sm:gap-4">
         <Button
           asChild
           variant="ghost"
