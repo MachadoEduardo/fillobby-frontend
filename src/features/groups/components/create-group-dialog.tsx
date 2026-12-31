@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { AlertCircle, LoaderCircle, Plus, UsersRound } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,20 +29,37 @@ export function CreateGroupDialog() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
+  // O envio continua depois de fechar ou sair: só o que ainda está na tela pode mexer nela.
+  const visibleSubmission = useRef<symbol | null>(null);
+  useEffect(
+    () => () => {
+      visibleSubmission.current = null;
+    },
+    [],
+  );
+
   const createGroup = useMutation({
-    mutationFn: () =>
+    mutationFn: (_submission: symbol) =>
       api.groups.create({
         name: name.trim(),
         description: description.trim() || null,
       }),
-    onSuccess: (group) => {
-      toast.success("Grupo criado! Agora convide a galera.");
+    onSuccess: (group, submission) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.groups.all() });
+      if (visibleSubmission.current !== submission) {
+        toast.success(`${group.name} foi criado e está nos seus grupos.`);
+        return;
+      }
+      toast.success("Grupo criado! Agora convide a galera.");
       setOpen(false);
       resetForm();
       void navigate({ to: "/groups/$groupId", params: { groupId: group.id } });
     },
-    onError: (error) => setFormError(getCreateGroupErrorMessage(error)),
+    onError: (error, submission) => {
+      const message = getCreateGroupErrorMessage(error);
+      if (visibleSubmission.current === submission) setFormError(message);
+      else toast.error(message);
+    },
   });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -54,7 +71,9 @@ export function CreateGroupDialog() {
       return;
     }
 
-    createGroup.mutate();
+    const submission = Symbol();
+    visibleSubmission.current = submission;
+    createGroup.mutate(submission);
   }
 
   function resetForm() {
@@ -67,7 +86,9 @@ export function CreateGroupDialog() {
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
-    if (!nextOpen) resetForm();
+    if (nextOpen) return;
+    visibleSubmission.current = null;
+    resetForm();
   }
 
   return (
