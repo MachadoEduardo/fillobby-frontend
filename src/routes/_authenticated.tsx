@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { AppShell } from "@/components/app-shell";
+import { SessionUnavailable } from "@/features/auth/components/session-unavailable";
 import { EmailVerificationNotice } from "@/features/auth/components/email-verification-notice";
 import { useAuth } from "@/lib/auth";
 
@@ -9,12 +10,17 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { isAuthenticated, isLoading, user, logout } = useAuth();
+  const { isAuthenticated, isLoading, isSessionUnavailable, user, logout, refresh } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) navigate({ to: "/login", replace: true });
-  }, [isAuthenticated, isLoading, navigate]);
+    if (!isLoading && !isAuthenticated && !isSessionUnavailable)
+      navigate({ to: "/login", replace: true });
+  }, [isAuthenticated, isLoading, isSessionUnavailable, navigate]);
+
+  if (!isLoading && !isAuthenticated && isSessionUnavailable) {
+    return <SessionUnavailable onRetry={refresh} />;
+  }
 
   if (isLoading || !isAuthenticated) {
     return (

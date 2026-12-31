@@ -21,6 +21,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verificar a API e o banco de dados
+         * @description Consulta o banco de dados e responde em poucos segundos mesmo que ele
+         *     esteja fora do ar. Usado pela hospedagem e por monitores externos.
+         */
+        get: operations["checkHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -903,7 +924,7 @@ export interface paths {
         get?: never;
         /**
          * Definir participantes
-         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         * @description Substitui a lista inteira, por isso responde 409 enquanto as inscrições estiverem abertas, como ocorre em toda partida nova. Nesse caso, use o PATCH, que preserva quem se inscreveu ao mesmo tempo. Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
          */
         put: operations["selectGameSessionParticipants"];
         post?: never;
@@ -1347,6 +1368,14 @@ export interface components {
                 message: string;
             };
         };
+        DatabaseHealthSuccess: {
+            /** @constant */
+            success: true;
+            data: {
+                /** @constant */
+                status: "ok";
+            };
+        };
         UserSuccess: {
             /** @constant */
             success: true;
@@ -1580,7 +1609,7 @@ export interface components {
             participantIds: components["schemas"]["ObjectId"][];
             /** @description Sempre é subconjunto de `participantIds`. */
             readyUserIds: components["schemas"]["ObjectId"][];
-            /** @description Novas partidas começam com `true`. A administração pode fechar as inscrições. */
+            /** @description Indica se os membros podem se inscrever por conta própria. Começa ativo, e um administrador pode desativar. */
             selfEnrollmentEnabled: boolean;
             /** Format: date-time */
             startedAt: string | null;
@@ -1720,6 +1749,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthSuccess"];
+                };
+            };
+        };
+    };
+    checkHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description API e banco de dados disponíveis. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatabaseHealthSuccess"];
+                };
+            };
+            /** @description Banco de dados indisponível. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2412,6 +2470,7 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
         };
     };
     leaveGroup: {

@@ -49,6 +49,33 @@ test("desativa a conta e mantém recuperação acessível", async ({ page, reque
   ).toBeVisible();
 });
 
+test("mantém a sessão quando o servidor está indisponível ao recarregar", async ({
+  page,
+  request,
+}) => {
+  const user = createTestUser("Unavailable");
+  await registerViaApi(request, user);
+  await loginViaUi(page, user);
+  await page.route("**/api/v1/auth/refresh", (route) => route.fulfill({ status: 502, body: "" }));
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Não foi possível conectar" })).toBeVisible();
+
+  await page.unroute("**/api/v1/auth/refresh");
+  await page.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(page.getByRole("heading", { name: "Seus grupos" })).toBeVisible();
+});
+
+test("leva o visitante ao login quando o servidor volta e recusa a sessão", async ({ page }) => {
+  await page.route("**/api/v1/auth/refresh", (route) => route.fulfill({ status: 502, body: "" }));
+  await page.goto("/groups");
+  await expect(page.getByRole("heading", { name: "Não foi possível conectar" })).toBeVisible();
+
+  await page.unroute("**/api/v1/auth/refresh");
+  await page.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 test("mantém o acesso quando duas abas renovam a mesma sessão", async ({
   page,
   context,

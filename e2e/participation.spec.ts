@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { createTestUser, E2E_API_URL, loginViaUi, registerViaApi } from "./support/users";
 
-test("permite inscrição e saída voluntária antes da partida", async ({ browser, request }) => {
+test("permite inscrição logo após a votação e saída voluntária antes da partida", async ({
+  browser,
+  request,
+}) => {
   const owner = createTestUser("ParticipationOwner");
   const member = createTestUser("ParticipationMember");
   await registerViaApi(request, owner);
@@ -76,10 +79,6 @@ test("permite inscrição e saída voluntária antes da partida", async ({ brows
     const memberPage = await memberContext.newPage();
     await loginViaUi(ownerPage, owner);
     await loginViaUi(memberPage, member);
-    await ownerPage.goto(`/groups/${group.id}?tab=sessions`);
-    const ownerCard = ownerPage.getByRole("article", { name: `Partida: ${gameTitle}` });
-    await expect(ownerCard.getByRole("button", { name: "Fechar inscrições" })).toBeVisible();
-
     await memberPage.goto(`/groups/${group.id}?tab=sessions`);
     const memberCard = memberPage.getByRole("article", { name: `Partida: ${gameTitle}` });
     await memberCard.getByRole("button", { name: "Quero jogar" }).click();
@@ -90,7 +89,8 @@ test("permite inscrição e saída voluntária antes da partida", async ({ brows
     await expect(memberCard.getByRole("button", { name: "Quero jogar" })).toBeVisible();
     await expect(memberCard.getByText("0 de 2 jogadores")).toBeVisible();
 
-    await ownerPage.reload();
+    await ownerPage.goto(`/groups/${group.id}?tab=sessions`);
+    const ownerCard = ownerPage.getByRole("article", { name: `Partida: ${gameTitle}` });
     await ownerCard.getByRole("button", { name: "Fechar inscrições" }).click();
     await ownerCard.getByRole("button", { name: "Selecionar participantes" }).click();
     const dialog = ownerPage.getByRole("dialog", { name: "Selecionar participantes" });

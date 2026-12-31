@@ -24,6 +24,7 @@ interface AuthContextValue {
   token: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isSessionUnavailable: boolean;
   login: (email: string, password: string) => Promise<PublicUser>;
   updateUser: (user: PublicUser) => void;
   logout: () => Promise<void>;
@@ -37,12 +38,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<PublicUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSessionUnavailable, setIsSessionUnavailable] = useState(false);
 
   const clearSession = useCallback(() => {
     setStoredToken(null);
     setStoredUser(null);
     setToken(null);
     setUser(null);
+    setIsSessionUnavailable(false);
     queryClient.clear();
   }, [queryClient]);
 
@@ -62,14 +65,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     // Visitante sem conta aberta não tem o que limpar, e limpar cancelaria as buscas públicas.
     const hadSession = getStoredToken() !== null;
+    setIsLoading(true);
     try {
       const data = await refreshSession();
+      setIsSessionUnavailable(false);
       if (data) {
         setUser(data.user);
         setToken(data.token);
       } else if (hadSession) {
         clearSession();
       }
+    } catch {
+      setIsSessionUnavailable(true);
     } finally {
       setIsLoading(false);
     }
@@ -105,12 +112,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       isLoading,
       isAuthenticated: Boolean(token && user),
+      isSessionUnavailable,
       login,
       updateUser,
       logout,
       refresh,
     }),
-    [user, token, isLoading, login, updateUser, logout, refresh],
+    [user, token, isLoading, isSessionUnavailable, login, updateUser, logout, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
