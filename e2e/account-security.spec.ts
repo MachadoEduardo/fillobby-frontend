@@ -65,6 +65,25 @@ test("link de verificação inválido leva a pessoa até o reenvio", async ({ pa
   await expect(page.getByRole("button", { name: "Reenviar" })).toBeVisible();
 });
 
+test("link já usado não manda reenviar quem está com o e-mail confirmado", async ({
+  page,
+  request,
+}) => {
+  const user = createTestUser("AlreadyVerified");
+  await registerViaApi(request, user);
+  await loginViaUi(page, user);
+  await page.route("**/api/v1/auth/refresh", async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.user.emailVerified = true;
+    await route.fulfill({ response, json });
+  });
+  await page.goto(`/verify-email?token=${"a".repeat(64)}`);
+
+  await expect(page.getByText("Seu e-mail já está confirmado.")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("mantém a sessão quando o servidor está indisponível ao recarregar", async ({
   page,
   request,
