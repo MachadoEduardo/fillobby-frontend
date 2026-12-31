@@ -58,10 +58,10 @@ export function GroupDetailTabs({
         )}
       </TabsList>
 
-      <TabsContent value="queue" className="mt-4 md:mt-6">
+      <TabsContent value="queue" className="mt-4 short:mt-2 md:mt-6">
         {visibleActiveTab === "queue" && <QueueTab group={group} />}
       </TabsContent>
-      <TabsContent value="sessions" className="mt-4 md:mt-6">
+      <TabsContent value="sessions" className="mt-4 short:mt-2 md:mt-6">
         {visibleActiveTab === "sessions" && (
           <GameSessionsTab
             group={group}

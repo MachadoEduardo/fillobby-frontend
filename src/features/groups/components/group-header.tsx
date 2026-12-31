@@ -28,7 +28,7 @@ export function GroupHeader({ group }: { group: Group }) {
   }
 
   return (
-    <section className="dark rounded-3xl bg-brand p-3 text-brand-foreground sm:px-7 sm:py-8">
+    <section className="dark rounded-3xl bg-brand p-3 text-brand-foreground short:px-2 short:py-1 sm:px-7 sm:py-8">
       <div className="flex flex-wrap items-start gap-x-1 gap-y-2 sm:gap-4">
         <Button
           asChild
@@ -45,22 +45,22 @@ export function GroupHeader({ group }: { group: Group }) {
         </div>
         <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-44">
           <div className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1">
-            <h1 className="min-w-0 break-words text-2xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="min-w-0 break-words text-2xl font-bold tracking-tight short:text-xl sm:text-4xl">
               {group.name}
             </h1>
             <RoleBadge role={group.role} />
           </div>
           {group.description && (
-            <p className="line-clamp-2 max-w-2xl text-sm leading-snug text-brand-foreground/65 sm:mt-2 sm:leading-relaxed sm:line-clamp-none">
+            <p className="line-clamp-2 max-w-2xl text-sm leading-snug text-brand-foreground/65 short:sr-only sm:mt-2 sm:leading-relaxed sm:line-clamp-none">
               {group.description}
             </p>
           )}
           {inviteCode && (
-            <div className="-ml-10 mt-1 flex flex-wrap items-center gap-1 sm:ml-0 sm:mt-5 sm:gap-2">
+            <div className="-ml-10 mt-1 flex flex-wrap items-center gap-1 short:mt-0 sm:ml-0 sm:mt-5 sm:gap-2">
               <span className="hidden text-xs text-brand-foreground/65 sm:inline">Convite</span>
               <code
                 aria-label="Código de convite"
-                className="mono-data rounded-lg border border-white/12 bg-white/8 px-2 py-1.5 text-sm font-semibold sm:px-3 sm:tracking-[0.16em] text-brand-foreground"
+                className="mono-data rounded-lg border border-white/12 bg-white/8 px-2 py-1.5 text-sm font-semibold short:px-1.5 short:text-xs sm:px-3 sm:tracking-[0.16em] text-brand-foreground"
               >
                 {inviteCode}
               </code>
@@ -83,7 +83,7 @@ export function GroupHeader({ group }: { group: Group }) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="px-3 text-brand-foreground/65 hover:bg-white/8 hover:text-brand-foreground sm:px-4"
+                className="px-3 text-brand-foreground/65 short:px-2 hover:bg-white/8 hover:text-brand-foreground sm:px-4"
                 onClick={shareInvite}
               >
                 <Share2 aria-hidden /> Convidar

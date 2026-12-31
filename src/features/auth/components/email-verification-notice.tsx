@@ -21,7 +21,7 @@ export function EmailVerificationNotice() {
   return (
     <div
       role="status"
-      className="mb-3 flex items-center justify-between gap-2 rounded-full bg-card pl-4 text-sm leading-tight text-muted-foreground md:mb-5"
+      className="mb-3 flex items-center justify-between gap-2 rounded-full bg-card pl-4 text-sm leading-tight text-muted-foreground short:mb-2 md:mb-5"
     >
       <span>Seu e-mail ainda não foi verificado.</span>
       <Button

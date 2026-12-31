@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Celular baixo (iPhone SE, ou barra do navegador aberta): a ação principal vem antes do enfeite. */
+@custom-variant short {
+  @media (max-width: 39.99rem) and (max-height: 38.75rem) {
+    @slot;
+  }
+}
+
 /*
  * Design system definition.
  *

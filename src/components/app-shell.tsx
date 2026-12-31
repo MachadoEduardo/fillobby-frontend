@@ -54,7 +54,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
       <MobileNavigation pathname={pathname} user={user} onLogout={onLogout} />
 
       <div className={cn("transition-[padding] duration-200", collapsed ? "md:pl-20" : "md:pl-64")}>
-        <main className="page-enter mx-auto max-w-6xl px-4 pb-28 pt-4 sm:px-6 md:py-10">
+        <main className="page-enter mx-auto max-w-6xl px-4 pb-28 pt-4 short:pt-0 sm:px-6 md:py-10">
           {children}
         </main>
       </div>
@@ -248,7 +248,7 @@ function MobileNavigation({ pathname, user, onLogout }: NavigationProps) {
   return (
     <>
       <header className="bg-background text-foreground md:hidden">
-        <div className="flex h-16 items-center justify-between gap-3 px-4">
+        <div className="flex h-16 items-center justify-between gap-3 px-4 short:h-14">
           <Link
             to="/groups"
             className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

@@ -72,15 +72,15 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
     <article
       aria-label={`Partida: ${item.game.title}`}
       className={cn(
-        "space-y-4 rounded-3xl p-5 text-foreground sm:p-6",
+        "space-y-3 rounded-3xl p-5 text-foreground short:space-y-2 short:px-4 short:py-3 sm:p-6",
         editable ? "album-page bg-signal" : "bg-card",
       )}
     >
       <div>
-        <h3 className="text-3xl font-extrabold leading-tight tracking-tight break-words">
+        <h3 className="text-3xl font-extrabold leading-tight tracking-tight break-words short:text-2xl short:leading-tight">
           {item.game.title}
         </h3>
-        <p className="mt-1 text-sm">
+        <p className="text-sm">
           {lobby.playerCount} · {item.game.platforms.join(", ")}
         </p>
       </div>
@@ -101,6 +101,23 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
             ? "Todas as vagas foram preenchidas."
             : "As inscrições estão fechadas. Fale com quem organiza o grupo para entrar."}
         </p>
+      )}
+      {/*
+        O passo da pessoa vem logo após o nome e a situação, para caber sem rolar em tela baixa.
+        O mesmo botão conduz entrar e confirmar; aria-disabled mantém o foco durante o envio.
+      */}
+      {ownStep && (
+        <Button
+          size={ready ? "default" : "lg"}
+          variant={ready ? "outline" : "default"}
+          className={cn("aria-disabled:opacity-50", !ready && "w-full sm:w-auto")}
+          aria-disabled={busy}
+          onClick={() => {
+            if (!busy) action.mutate(ownStep.name);
+          }}
+        >
+          {ownStep.label}
+        </Button>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <AlbumPage item={item} viewerId={user?.id} emptySlots={editable ? lobby.emptySlots : 0} />
@@ -123,27 +140,6 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
             onClick={() => action.mutate("complete")}
           >
             Concluir partida
-          </Button>
-        )}
-        {/*
-          O mesmo botão conduz entrar e confirmar; aria-disabled mantém o foco durante o envio.
-          Enquanto falta esse passo, ele flutua sobre a página do álbum, acima da navegação do
-          celular, e nunca sobe até o nome do jogo.
-        */}
-        {ownStep && (
-          <Button
-            size={ready ? "default" : "lg"}
-            variant={ready ? "outline" : "default"}
-            className={cn(
-              "aria-disabled:opacity-50",
-              !ready && "sticky bottom-24 w-full shadow-lg sm:w-auto md:bottom-6",
-            )}
-            aria-disabled={busy}
-            onClick={() => {
-              if (!busy) action.mutate(ownStep.name);
-            }}
-          >
-            {ownStep.label}
           </Button>
         )}
         {editable && participating && (

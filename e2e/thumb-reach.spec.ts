@@ -5,6 +5,10 @@ import { createTestUser, loginViaUi } from "./support/users";
 const PHONES = [
   { width: 390, height: 844 },
   { width: 375, height: 812 },
+  // Alturas que sobram com as barras do navegador à mostra, e o menor celular atendido.
+  { width: 390, height: 664 },
+  { width: 375, height: 553 },
+  { width: 320, height: 568 },
 ];
 
 /** Visível sem rolar: inteiro na tela e com nada por cima, nem a navegação inferior. */
@@ -41,7 +45,7 @@ test("quem falta confirmar vê o jogo e a ação sem rolar, mesmo com outra part
 
   const suffix = crypto.randomUUID().slice(0, 5);
   const playingTitle = `Em andamento ${suffix}`;
-  const lobbyTitle = `Corrida de Kart ${suffix}`;
+  const lobbyTitle = `Corrida de Kart Maluca do Bairro ${suffix}`;
   const playing = await ownerApi.openSession(group.id, playingTitle);
   const lobby = await ownerApi.openSession(group.id, lobbyTitle);
   for (const api of [ownerApi, memberApi]) {
