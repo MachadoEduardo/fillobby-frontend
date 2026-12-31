@@ -225,7 +225,7 @@ function CatalogResults({
       </div>
     );
 
-  if (error)
+  if (error && !data)
     return (
       <div role="alert" className="space-y-3 px-6 pb-6 text-sm">
         <p>{getGroupLoadErrorMessage(error, "jogos")}</p>

@@ -37,7 +37,7 @@ export function QueueTab({ group }: { group: Group }) {
   const hasLegacyVoting = suggestions.some((item) => item.status === "VOTING");
   const canStartRound =
     isAdmin &&
-    roundsQuery.isSuccess &&
+    roundsQuery.data !== undefined &&
     !openRound &&
     !isVotingOpen &&
     !hasLegacyVoting &&
