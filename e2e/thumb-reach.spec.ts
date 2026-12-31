@@ -83,6 +83,23 @@ test("quem falta confirmar vê o jogo e a ação sem rolar, mesmo com outra part
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Não estou pronto" })).toBeFocused();
   await expect(page.getByRole("article").first()).toHaveAccessibleName(`Partida: ${lobbyTitle}`);
+
+  // Com a barra de gestos do iPhone, a navegação sobe e o foco pelo teclado não para atrás dela.
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.reload();
+  await page.evaluate(() => document.documentElement.style.setProperty("--safe-bottom", "34px"));
+  const navigation = page.getByRole("navigation", { name: "Navegação principal" });
+  const { y, height } = (await navigation.boundingBox())!;
+  expect(y + height).toBe(553 - 34);
+  await page.getByRole("button", { name: `Não estou pronto para ${lobbyTitle}` }).focus();
+  const leave = page.getByRole("button", { name: "Sair da partida" });
+  await leave.evaluate((button) =>
+    window.scrollBy(0, button.getBoundingClientRect().bottom - window.innerHeight),
+  );
+  await page.keyboard.press("Tab");
+  await expect(leave).toBeFocused();
+  const focused = (await leave.boundingBox())!;
+  expect(focused.y + focused.height).toBeLessThanOrEqual(y);
   await context.close();
 });
 

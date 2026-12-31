@@ -54,7 +54,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
       <MobileNavigation pathname={pathname} user={user} onLogout={onLogout} />
 
       <div className={cn("transition-[padding] duration-200", collapsed ? "md:pl-20" : "md:pl-64")}>
-        <main className="page-enter mx-auto max-w-6xl px-4 pb-28 pt-4 short:pt-0 sm:px-6 md:py-10">
+        <main className="page-enter mx-auto max-w-6xl px-4 pb-[calc(7rem+var(--safe-bottom))] pt-4 short:pt-0 sm:px-6 md:pb-10 md:pt-10">
           {children}
         </main>
       </div>
@@ -104,7 +104,7 @@ function DesktopSidebar({ pathname, user, onLogout, collapsed, onToggle }: Deskt
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-30 hidden flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex",
+        "fixed inset-y-0 left-0 z-30 box-content hidden flex-col bg-sidebar pb-(--safe-bottom) pl-(--safe-left) pt-(--safe-top) text-sidebar-foreground transition-[width] duration-200 md:flex",
         collapsed ? "w-20" : "w-64",
       )}
     >
@@ -272,7 +272,7 @@ function MobileNavigation({ pathname, user, onLogout }: NavigationProps) {
       </header>
 
       <nav
-        className="fixed inset-x-4 bottom-4 z-30 mx-auto grid max-w-md grid-cols-3 rounded-full border border-sidebar-border bg-sidebar p-1.5 text-sidebar-foreground shadow-lg md:hidden"
+        className="fixed bottom-[max(1rem,var(--safe-bottom))] left-[max(1rem,var(--safe-left))] right-[max(1rem,var(--safe-right))] z-30 mx-auto grid max-w-md grid-cols-3 rounded-full border border-sidebar-border bg-sidebar p-1.5 text-sidebar-foreground shadow-lg md:hidden"
         aria-label="Navegação principal"
       >
         {mobileItems.map(({ to, label, icon: Icon }) => {

@@ -86,6 +86,11 @@
 }
 
 :root {
+  /* Recorte e barra de gestos do aparelho; zero em telas retangulares. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   --radius: 1rem;
   --background: #ffffff;
   --foreground: #15161e;
@@ -213,7 +218,15 @@
     border-color: var(--color-border);
   }
 
+  /* O foco pelo teclado não para atrás da navegação inferior do celular. */
+  @media (max-width: 47.99rem) {
+    html {
+      scroll-padding-bottom: calc(6rem + var(--safe-bottom));
+    }
+  }
+
   body {
+    padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
     background-color: var(--color-background);
     color: var(--color-foreground);
     min-width: 320px;

@@ -37,7 +37,7 @@ export function GroupDetailTabs({
     >
       <TabsList
         aria-label="Seções do grupo"
-        className="sticky top-0 z-10 h-auto w-full justify-start gap-3 overflow-x-auto rounded-none border-b bg-background/95 p-0 backdrop-blur"
+        className="sticky top-(--safe-top) z-10 h-auto w-full justify-start gap-3 overflow-x-auto rounded-none border-b bg-background/95 p-0 backdrop-blur"
       >
         <TabsTrigger value="queue" className={TAB_TRIGGER_CLASS}>
           Fila

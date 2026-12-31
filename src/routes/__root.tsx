@@ -76,11 +76,19 @@ function NotFoundComponent() {
   );
 }
 
+function toastOffset(margin: string) {
+  return {
+    top: `calc(${margin} + var(--safe-top))`,
+    right: `calc(${margin} + var(--safe-right))`,
+    left: `calc(${margin} + var(--safe-left))`,
+  };
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Fillobby | Fila compartilhada de jogos" },
       {
         name: "description",
@@ -142,7 +150,11 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           <Outlet />
-          <Toaster position="top-right" />
+          <Toaster
+            position="top-right"
+            offset={toastOffset("1.5rem")}
+            mobileOffset={toastOffset("1rem")}
+          />
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
