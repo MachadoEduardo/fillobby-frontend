@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { AlertCircle, LoaderCircle, Plus, UsersRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -26,6 +27,7 @@ export function CreateGroupDialog() {
   const [nameError, setNameError] = useState("");
   const [formError, setFormError] = useState("");
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const createGroup = useMutation({
     mutationFn: () =>
@@ -33,11 +35,12 @@ export function CreateGroupDialog() {
         name: name.trim(),
         description: description.trim() || null,
       }),
-    onSuccess: () => {
-      toast.success("Grupo criado!");
+    onSuccess: (group) => {
+      toast.success("Grupo criado! Agora convide a galera.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.groups.all() });
       setOpen(false);
       resetForm();
+      void navigate({ to: "/groups/$groupId", params: { groupId: group.id } });
     },
     onError: (error) => setFormError(getCreateGroupErrorMessage(error)),
   });

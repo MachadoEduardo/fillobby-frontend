@@ -26,10 +26,9 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
       await ownerPage.getByLabel("Nome do grupo").fill(groupName);
       await ownerPage.getByRole("button", { name: "Criar grupo", exact: true }).click();
 
-      const groupLink = ownerPage.getByRole("link", { name: `Abrir o grupo ${groupName}` });
-      await expect(groupLink).toBeVisible();
-      await groupLink.click();
+      // Quem cria já cai no grupo, com o convite à mão.
       await expect(ownerPage.getByRole("heading", { name: groupName })).toBeVisible();
+      await expect(ownerPage.getByRole("button", { name: "Convidar" })).toBeVisible();
 
       groupUrl = new URL(ownerPage.url()).pathname;
       inviteCode = (await ownerPage.getByLabel("Código de convite").textContent())?.trim() ?? "";
