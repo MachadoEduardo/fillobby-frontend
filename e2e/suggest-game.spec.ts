@@ -82,6 +82,25 @@ test("não cadastra de novo o jogo quando só a sugestão falha", async ({ page,
   expect(registrations).toBe(1);
 });
 
+test("não repete o erro do cadastro depois de um reenvio que deu certo", async ({
+  page,
+  request,
+}) => {
+  const { search } = await openSuggestion(page, request, "SuggestResubmit");
+  const title = `Segunda tentativa ${crypto.randomUUID().slice(0, 8)}`;
+  await page.route(/\/api\/v1\/games$/, (route) => route.fulfill(FAILED), { times: 1 });
+  await fillNewGame(page, title, "PC");
+  const newGame = page.getByRole("dialog", { name: "Novo jogo" });
+  await expect(newGame.getByRole("alert")).toBeVisible();
+
+  const answer = await holdSuggestion(page);
+  await newGame.getByRole("button", { name: "Cadastrar e sugerir" }).click();
+  await expect(search).toBeVisible();
+  await expect(search.getByRole("alert")).toHaveCount(0);
+  answer("accept");
+  await expect(page.getByRole("article", { name: `Jogo na fila: ${title}` })).toBeVisible();
+});
+
 test("mostra o cadastro que vale e espera a decisão quando o jogo volta ao catálogo", async ({
   page,
   request,

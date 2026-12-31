@@ -160,7 +160,10 @@ function SuggestGame({
             setOperationError("");
             setNewTitle(null);
           }}
-          onSubmit={(values) => createGame.mutate(values)}
+          onSubmit={(values) => {
+            setOperationError("");
+            createGame.mutate(values);
+          }}
         />
       </div>
     );
