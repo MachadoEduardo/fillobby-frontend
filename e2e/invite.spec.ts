@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { ApiUser } from "./support/api";
 import { createTestUser, E2E_API_URL, registerViaApi } from "./support/users";
 
-test("aceita um convite por link após cadastro e login, sem entrar automaticamente", async ({
+test("vê o grupo do convite, cria a conta e só entra no grupo ao confirmar", async ({
   page,
   request,
 }) => {
@@ -29,7 +30,9 @@ test("aceita um convite por link após cadastro e login, sem entrar automaticame
   });
 
   await page.goto(invitePath);
-  await expect(page.getByRole("heading", { name: "Convite para um grupo" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: `Convite para o grupo ${groupName}` }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Criar conta" }).click();
   await expect(page).toHaveURL(new RegExp(`/register\\?invite=${group.inviteCode}$`));
   await expect(page.getByRole("button", { name: "Criar conta" })).toBeEnabled();
@@ -51,17 +54,6 @@ test("aceita um convite por link após cadastro e login, sem entrar automaticame
   await page.getByRole("button", { name: "Criar conta" }).click();
   expect((await registration).ok()).toBe(true);
 
-  await expect(page).toHaveURL(new RegExp(`/login\\?invite=${group.inviteCode}$`));
-  await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeEnabled();
-  await page.getByLabel("E-mail", { exact: true }).fill(guest.email);
-  await page.getByLabel("Senha", { exact: true }).fill(guest.password);
-  const authentication = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/api/v1/auth/login") && response.request().method() === "POST",
-  );
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  expect((await authentication).ok()).toBe(true);
-
   await expect(page).toHaveURL(new RegExp(`${invitePath}$`));
   expect(joinRequests).toBe(0);
   const firstJoin = page.waitForResponse(
@@ -71,7 +63,7 @@ test("aceita um convite por link após cadastro e login, sem entrar automaticame
   await page.getByRole("button", { name: "Entrar no grupo" }).click();
   expect((await firstJoin).status()).toBe(201);
   await expect(page.getByRole("heading", { name: groupName })).toBeVisible();
-  await expect(page.getByText("Sugira o primeiro jogo", { exact: false })).toBeVisible();
+  await expect(page.getByText("Sugira o primeiro", { exact: false })).toBeVisible();
 
   await page.goto(invitePath);
   const repeatedJoin = page.waitForResponse(
@@ -81,4 +73,33 @@ test("aceita um convite por link após cadastro e login, sem entrar automaticame
   await page.getByRole("button", { name: "Entrar no grupo" }).click();
   expect((await repeatedJoin).status()).toBe(200);
   await expect(page.getByRole("heading", { name: groupName })).toBeVisible();
+});
+
+test("explica que o convite não vale mais e não oferece cadastro", async ({ page }) => {
+  await page.goto("/invite/INEXISTENTE");
+
+  await expect(page.getByRole("heading", { name: "Este convite não vale mais" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ir para o início" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Criar conta" })).toHaveCount(0);
+});
+
+test("leva ao login com o convite quando a entrada automática falha após o cadastro", async ({
+  page,
+  request,
+}) => {
+  const owner = await ApiUser.register(request, createTestUser("FailedLoginOwner"));
+  const group = await owner.post("/groups", { name: "Entrada manual" });
+  const guest = createTestUser("FailedLoginGuest");
+  await page.route("**/api/v1/auth/login", (route) => route.abort());
+
+  await page.goto(`/register?invite=${group.inviteCode}`);
+  await expect(page.getByRole("button", { name: "Criar conta" })).toBeEnabled();
+  await page.getByLabel("Nome", { exact: true }).fill(guest.name);
+  await page.getByLabel("E-mail", { exact: true }).fill(guest.email);
+  await page.getByLabel("Senha", { exact: true }).fill(guest.password);
+  await page.getByLabel("Confirmar senha", { exact: true }).fill(guest.password);
+  await page.getByRole("button", { name: "Criar conta" }).click();
+
+  await expect(page.getByText("Conta criada! Entre para continuar.")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/login\\?invite=${group.inviteCode}$`));
 });

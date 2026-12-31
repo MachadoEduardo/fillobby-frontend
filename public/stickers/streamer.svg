@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -8 132 132">
+<g fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round">
+<path d="M24 60 Q22 18 60 18 Q98 18 96 60 L99 92 Q98 102 86 99 L34 99 Q22 102 21 92Z"/>
+<path d="M26 30 L28 6 L48 18Z"/>
+<path d="M94 30 L92 6 L72 18Z"/>
+<rect x="14" y="49" width="16" height="30" rx="8"/>
+<rect x="90" y="49" width="16" height="30" rx="8"/>
+</g>
+<path d="M24 60 Q22 18 60 18 Q98 18 96 60 L99 92 Q98 102 86 99 L34 99 Q22 102 21 92Z" fill="#FF5FA8"/>
+<path d="M26 30 L28 6 L48 18Z" fill="#15161E"/>
+<path d="M94 30 L92 6 L72 18Z" fill="#15161E"/>
+<rect x="14" y="49" width="16" height="30" rx="8" fill="#15161E"/>
+<rect x="90" y="49" width="16" height="30" rx="8" fill="#15161E"/>
+<path d="M31 24 L32 13 L41 19Z" fill="#C9F23D"/>
+<path d="M89 24 L88 13 L79 19Z" fill="#C9F23D"/>
+<path d="M34 58 Q34 42 60 42 Q86 42 86 58 V70 Q86 95 60 95 Q34 95 34 70Z" fill="#FFD9BF"/>
+<path d="M32 64 Q29 36 60 33 Q91 36 88 64 Q80 58 78 49 Q68 57 58 49 Q50 58 41 51 Q39 59 32 64Z" fill="#FF5FA8"/>
+<path d="M23 52 Q24 19 60 19 Q96 19 97 52" fill="none" stroke="#15161E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="14" y="49" width="16" height="30" rx="8" fill="#15161E"/>
+<rect x="90" y="49" width="16" height="30" rx="8" fill="#15161E"/>
+<rect x="18" y="56" width="5" height="16" rx="2.5" fill="#C9F23D"/>
+<rect x="97" y="56" width="5" height="16" rx="2.5" fill="#C9F23D"/>
+<circle cx="47" cy="68" r="7.5" fill="#fff"/>
+<circle cx="48.5" cy="69" r="4.5" fill="#15161E"/>
+<circle cx="50" cy="66.5" r="1.5" fill="#fff"/>
+<circle cx="73" cy="68" r="7.5" fill="#fff"/>
+<circle cx="74.5" cy="69" r="4.5" fill="#15161E"/>
+<circle cx="76" cy="66.5" r="1.5" fill="#fff"/>
+<ellipse cx="39" cy="79" rx="5.5" ry="3.5" fill="#FF8F8F"/>
+<ellipse cx="81" cy="79" rx="5.5" ry="3.5" fill="#FF8F8F"/>
+<path d="M53 81 Q60 88 67 81" fill="none" stroke="#15161E" stroke-width="4" stroke-linecap="round"/>
+<path d="M24 78 Q26 91 44 90" fill="none" stroke="#15161E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="46" cy="90" r="4.5" fill="#15161E"/>
+</svg>

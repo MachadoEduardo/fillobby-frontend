@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createTestUser, E2E_API_URL, registerAndLoginViaUi } from "./support/users";
+import { createTestUser, E2E_API_URL, registerViaUi } from "./support/users";
 
 test("conclui o fluxo central de uma partida entre dois membros", async ({ browser, request }) => {
   const ownerContext = await browser.newContext();
@@ -14,8 +14,8 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
 
   try {
     await test.step("cadastrar e autenticar os dois usuários pela interface", async () => {
-      await registerAndLoginViaUi(ownerPage, owner);
-      await registerAndLoginViaUi(memberPage, member);
+      await registerViaUi(ownerPage, owner);
+      await registerViaUi(memberPage, member);
     });
 
     let groupUrl = "";
@@ -26,10 +26,9 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
       await ownerPage.getByLabel("Nome do grupo").fill(groupName);
       await ownerPage.getByRole("button", { name: "Criar grupo", exact: true }).click();
 
-      const groupLink = ownerPage.getByRole("link", { name: `Abrir o grupo ${groupName}` });
-      await expect(groupLink).toBeVisible();
-      await groupLink.click();
+      // Quem cria já cai no grupo, com o convite à mão.
       await expect(ownerPage.getByRole("heading", { name: groupName })).toBeVisible();
+      await expect(ownerPage.getByRole("button", { name: "Convidar" })).toBeVisible();
 
       groupUrl = new URL(ownerPage.url()).pathname;
       inviteCode = (await ownerPage.getByLabel("Código de convite").textContent())?.trim() ?? "";
@@ -55,11 +54,13 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
       await gameDialog.getByRole("checkbox", { name: "PC" }).check();
       await gameDialog.getByLabel("Máximo de jogadores").fill("2");
       await gameDialog.getByRole("button", { name: "Adicionar jogo", exact: true }).click();
+      // O catálogo é paginado: com muitos jogos no banco, o novo pode cair em outra página.
+      await ownerPage.getByLabel("Buscar por título").fill(gameName);
       await expect(ownerPage.getByText(gameName, { exact: true })).toBeVisible();
 
       await ownerPage.goto(groupUrl);
       await ownerPage.getByRole("button", { name: "Sugerir jogo" }).click();
-      const suggestDialog = ownerPage.getByRole("dialog", { name: "Sugerir um jogo" });
+      const suggestDialog = ownerPage.getByRole("dialog", { name: "Qual jogo você quer jogar?" });
       await suggestDialog.getByLabel("Buscar jogo por título").fill(gameName);
       await suggestDialog.getByRole("button", { name: new RegExp(gameName) }).click();
       await expect(queueItem(ownerPage, gameName)).toBeVisible();
@@ -76,8 +77,8 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
 
       await memberPage.goto(groupUrl);
       const memberItem = queueItem(memberPage, gameName);
-      await memberItem.getByRole("button", { name: "Votar neste jogo" }).click();
-      await expect(memberItem.getByRole("button", { name: "Remover voto" })).toBeVisible();
+      await memberItem.getByRole("button", { name: `Votar em ${gameName}` }).click();
+      await expect(memberItem.getByRole("button", { name: /Remover voto/ })).toBeVisible();
       await memberItem.getByRole("button", { name: `Ver quem votou em ${gameName}` }).click();
       const votersDialog = memberPage.getByRole("dialog", { name: `Votos de ${gameName}` });
       await expect(votersDialog.getByText(member.name, { exact: true })).toBeVisible();
@@ -98,7 +99,7 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
       await participantsDialog.getByRole("checkbox", { name: owner.name }).check();
       await participantsDialog.getByRole("checkbox", { name: member.name }).check();
       await participantsDialog.getByRole("button", { name: "Salvar participantes" }).click();
-      await expect(sessionItem(ownerPage, gameName).getByText("0/2 prontos")).toBeVisible();
+      await expect(sessionItem(ownerPage, gameName).getByText("Falta você e mais 1")).toBeVisible();
     });
 
     await test.step("confirmar prontidão, jogar e concluir a partida", async () => {

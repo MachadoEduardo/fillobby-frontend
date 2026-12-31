@@ -24,6 +24,7 @@ const user: PublicUser = {
   name: "Eduardo",
   email: "eduardo@example.com",
   avatarUrl: null,
+  sticker: "dj",
   preferredPlatforms: ["PC"],
   emailVerified: false,
 };

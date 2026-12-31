@@ -28,10 +28,8 @@ export function GroupHeader({ group }: { group: Group }) {
   }
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-brand px-5 py-6 text-brand-foreground sm:px-7 sm:py-8">
-      <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border border-white/8" />
-      <div className="pointer-events-none absolute -right-6 -top-10 h-40 w-40 rounded-full border border-signal/45" />
-      <div className="relative flex flex-wrap items-start gap-4">
+    <section className="dark rounded-3xl bg-brand p-3 text-brand-foreground short:px-2 short:py-1 sm:px-7 sm:py-8">
+      <div className="flex flex-wrap items-start gap-x-1 gap-y-2 sm:gap-4">
         <Button
           asChild
           variant="ghost"
@@ -42,32 +40,34 @@ export function GroupHeader({ group }: { group: Group }) {
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/8 font-mono text-lg font-semibold tracking-tight text-signal">
+        <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/8 font-mono text-lg font-semibold tracking-tight text-highlight sm:flex">
           {group.name.slice(0, 2).toLocaleUpperCase("pt-BR")}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl">{group.name}</h1>
+        <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-44">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1">
+            <h1 className="min-w-0 break-words text-2xl font-bold tracking-tight short:text-xl sm:text-4xl">
+              {group.name}
+            </h1>
             <RoleBadge role={group.role} />
           </div>
           {group.description && (
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-brand-foreground/65">
+            <p className="line-clamp-2 max-w-2xl text-sm leading-snug text-brand-foreground/65 short:sr-only sm:mt-2 sm:leading-relaxed sm:line-clamp-none">
               {group.description}
             </p>
           )}
           {inviteCode && (
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-brand-foreground/50">Convite</span>
+            <div className="-ml-10 mt-1 flex flex-wrap items-center gap-1 short:mt-0 sm:ml-0 sm:mt-5 sm:gap-2">
+              <span className="hidden text-xs text-brand-foreground/65 sm:inline">Convite</span>
               <code
                 aria-label="Código de convite"
-                className="mono-data rounded-lg border border-white/12 bg-white/8 px-3 py-1.5 text-sm font-semibold tracking-[0.16em] text-brand-foreground"
+                className="mono-data rounded-lg border border-white/12 bg-white/8 px-2 py-1.5 text-sm font-semibold short:px-1.5 short:text-xs sm:px-3 sm:tracking-[0.16em] text-brand-foreground"
               >
                 {inviteCode}
               </code>
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-brand-foreground/65 hover:bg-white/8 hover:text-brand-foreground"
+                className="px-3.5 text-brand-foreground/65 hover:bg-white/8 hover:text-brand-foreground sm:px-4"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(inviteCode);
@@ -77,15 +77,16 @@ export function GroupHeader({ group }: { group: Group }) {
                   }
                 }}
               >
-                <Copy className="h-3 w-3" /> Copiar
+                <Copy aria-hidden />
+                <span className="max-sm:sr-only">Copiar código</span>
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-brand-foreground/65 hover:bg-white/8 hover:text-brand-foreground"
+                className="px-3 text-brand-foreground/65 short:px-2 hover:bg-white/8 hover:text-brand-foreground sm:px-4"
                 onClick={shareInvite}
               >
-                <Share2 className="h-3 w-3" /> Compartilhar link
+                <Share2 aria-hidden /> Convidar
               </Button>
             </div>
           )}
@@ -114,7 +115,7 @@ function LeaveGroupButton({ group }: { group: Group }) {
     <Button
       variant="ghost"
       size="sm"
-      className="text-brand-foreground/55 hover:bg-white/8 hover:text-brand-foreground"
+      className="text-brand-foreground/65 hover:bg-white/8 hover:text-brand-foreground max-sm:ml-8 max-sm:-mt-2"
       disabled={leaveGroup.isPending}
       onClick={() => {
         if (confirm(`Sair de "${group.name}"?`)) leaveGroup.mutate();

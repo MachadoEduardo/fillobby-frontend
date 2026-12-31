@@ -1,10 +1,12 @@
-import { activeQueueStatusValues, platformValues } from "./generated/openapi";
+import { activeQueueStatusValues, platformValues, stickerValues } from "./generated/openapi";
 import type { components } from "./generated/openapi";
 
 type Schemas = components["schemas"];
 
 export type Platform = Schemas["Platform"];
 export const PLATFORMS: readonly Platform[] = platformValues;
+export type Sticker = Schemas["Sticker"];
+export const STICKERS: readonly Sticker[] = stickerValues;
 export type GroupRole = Schemas["GroupRole"];
 export type MemberStatus = Schemas["MemberStatus"];
 export type QueueStatus = Schemas["QueueStatus"];

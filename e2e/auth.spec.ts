@@ -18,3 +18,11 @@ test("protege rotas privadas e permite entrar com credenciais válidas", async (
 
   await loginViaUi(page, user);
 });
+
+test("entrega a página inicial pronta, sem esperar a sessão", async ({ page }) => {
+  await page.route("**/api/v1/auth/refresh", () => new Promise(() => {}));
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Criar meu grupo" })).toBeVisible();
+});

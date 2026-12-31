@@ -313,6 +313,23 @@ export interface paths {
         patch: operations["updateOwnPreferences"];
         trace?: never;
     };
+    "/api/v1/profile/sticker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Escolher a figurinha */
+        patch: operations["updateOwnSticker"];
+        trace?: never;
+    };
     "/api/v1/profile/avatar": {
         parameters: {
             query?: never;
@@ -388,6 +405,27 @@ export interface paths {
         put?: never;
         /** Entrar em grupo por convite */
         post: operations["joinGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/invites/{inviteCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver de qual grupo é um convite
+         * @description Rota pública, para a pessoa saber em qual grupo vai entrar antes de criar
+         *     a conta. Retorna somente o nome do grupo. Não associa ninguém ao grupo.
+         */
+        get: operations["getGroupInvite"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1097,6 +1135,12 @@ export interface components {
             total: number;
             totalPages: number;
         };
+        /**
+         * @description Figurinha que representa a pessoa. Sempre preenchida: quem ainda não escolheu
+         *     recebe uma figurinha fixa, derivada do próprio identificador.
+         * @enum {string}
+         */
+        Sticker: "streamer" | "nerd" | "dj" | "hoodie" | "cap" | "kpop" | "wizard" | "grandma" | "support" | "punk" | "mustache" | "anime";
         PublicUser: {
             id: components["schemas"]["ObjectId"];
             /** @example Ana Silva */
@@ -1109,6 +1153,7 @@ export interface components {
             emailVerified: boolean;
             /** Format: uri */
             avatarUrl: string | null;
+            sticker: components["schemas"]["Sticker"];
             preferredPlatforms: components["schemas"]["Platform"][];
         };
         UserSummary: {
@@ -1117,6 +1162,7 @@ export interface components {
             name: string;
             /** Format: uri */
             avatarUrl: string | null;
+            sticker: components["schemas"]["Sticker"];
         };
         Group: {
             id: components["schemas"]["ObjectId"];
@@ -1143,6 +1189,7 @@ export interface components {
             email: string;
             /** Format: uri */
             avatarUrl: string | null;
+            sticker: components["schemas"]["Sticker"];
             role: components["schemas"]["GroupRole"];
             status: components["schemas"]["MemberStatus"];
             /** Format: date-time */
@@ -1258,6 +1305,9 @@ export interface components {
             newPassword: string;
             /** Format: password */
             confirmPassword: string;
+        };
+        UpdateStickerInput: {
+            sticker: components["schemas"]["Sticker"];
         };
         UpdatePreferencesInput: {
             preferredPlatforms: components["schemas"]["Platform"][];
@@ -1402,6 +1452,13 @@ export interface components {
             /** @constant */
             success: true;
             data: components["schemas"]["Group"];
+        };
+        GroupInviteSuccess: {
+            /** @constant */
+            success: true;
+            data: {
+                groupName: string;
+            };
         };
         GroupListSuccess: {
             /** @constant */
@@ -2145,6 +2202,32 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    updateOwnSticker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStickerInput"];
+            };
+        };
+        responses: {
+            /** @description Figurinha atualizada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     uploadOwnAvatar: {
         parameters: {
             query?: never;
@@ -2354,6 +2437,40 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationError"];
+        };
+    };
+    getGroupInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Comparado sem distinção entre maiúsculas e minúsculas. */
+                inviteCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Convite válido. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupInviteSuccess"];
+                };
+            };
+            /** @description `INVITE_NOT_FOUND`: convite inexistente, renovado ou grupo inativo. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
         };
     };
     leaveGroup: {
@@ -3912,6 +4029,7 @@ export const memberStatusValues: ReadonlyArray<FlattenedDeepRequired<components>
 export const queueStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QueueStatus"]> = ["SUGGESTED", "VOTING", "SELECTED", "ARCHIVED", "CANCELLED"];
 export const activeQueueStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ActiveQueueStatus"]> = ["SUGGESTED", "VOTING", "SELECTED"];
 export const queueSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QueueSort"]> = ["votes_desc", "created_asc", "updated_desc"];
+export const stickerValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Sticker"]> = ["streamer", "nerd", "dj", "hoodie", "cap", "kpop", "wizard", "grandma", "support", "punk", "mustache", "anime"];
 export const votingRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["VotingRound"]["status"]> = ["OPEN", "CLOSED", "CANCELLED"];
 export const changeRoleInputRoleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChangeRoleInput"]["role"]> = ["ADMIN", "MEMBER"];
 export const gameSessionStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GameSessionStatus"]> = ["DRAFT", "READY", "PLAYING", "COMPLETED", "CANCELLED"];

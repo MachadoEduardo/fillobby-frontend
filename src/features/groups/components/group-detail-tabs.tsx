@@ -1,5 +1,5 @@
 import type { Group } from "@/lib/api-types";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { GroupSearch } from "@/features/groups/group-detail-page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HistoryTab } from "@/features/groups/components/history/history-tab";
@@ -9,7 +9,7 @@ import { GameSessionsTab } from "@/features/game-sessions/game-sessions-tab";
 import { SettingsTab } from "@/features/groups/components/settings/settings-tab";
 
 const TAB_TRIGGER_CLASS =
-  "shrink-0 rounded-none border-b-2 border-transparent px-1 py-3 data-[state=active]:border-signal data-[state=active]:bg-transparent data-[state=active]:shadow-none";
+  "min-w-11 shrink-0 rounded-none border-b-2 border-transparent px-2 py-3 data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none";
 
 export function GroupDetailTabs({
   group,
@@ -22,6 +22,7 @@ export function GroupDetailTabs({
 }) {
   const canManageGroup = group.role === "OWNER" || group.role === "ADMIN";
   const activeTab = search.tab ?? "queue";
+  const queueTab = useRef<HTMLButtonElement>(null);
   const visibleActiveTab = !canManageGroup && activeTab === "settings" ? "queue" : activeTab;
 
   useEffect(() => {
@@ -37,9 +38,9 @@ export function GroupDetailTabs({
     >
       <TabsList
         aria-label="Seções do grupo"
-        className="sticky top-0 z-10 h-auto w-full justify-start gap-5 overflow-x-auto rounded-none border-b bg-background/95 p-0 backdrop-blur"
+        className="sticky top-(--safe-top) z-10 h-auto w-full justify-start gap-3 overflow-x-auto rounded-none border-b bg-background/95 p-0 backdrop-blur"
       >
-        <TabsTrigger value="queue" className={TAB_TRIGGER_CLASS}>
+        <TabsTrigger ref={queueTab} value="queue" className={TAB_TRIGGER_CLASS}>
           Fila
         </TabsTrigger>
         <TabsTrigger value="sessions" className={TAB_TRIGGER_CLASS}>
@@ -58,28 +59,30 @@ export function GroupDetailTabs({
         )}
       </TabsList>
 
-      <TabsContent value="queue" className="mt-6">
+      <TabsContent value="queue" className="mt-4 short:mt-2 md:mt-6">
         {visibleActiveTab === "queue" && <QueueTab group={group} />}
       </TabsContent>
-      <TabsContent value="sessions" className="mt-6">
+      <TabsContent value="sessions" className="mt-4 short:mt-2 md:mt-6">
         {visibleActiveTab === "sessions" && (
           <GameSessionsTab
             group={group}
             page={search.sessionPage ?? 1}
             onPageChange={(page) => onSearchChange({ sessionPage: page === 1 ? undefined : page })}
+            // A aba abre ao receber o foco, que assim não se perde com o botão que some.
+            onOpenQueue={() => queueTab.current?.focus()}
           />
         )}
       </TabsContent>
-      <TabsContent value="members" className="mt-6">
+      <TabsContent value="members" className="mt-4 md:mt-6">
         {visibleActiveTab === "members" && <MembersTab group={group} />}
       </TabsContent>
-      <TabsContent value="history" className="mt-6">
+      <TabsContent value="history" className="mt-4 md:mt-6">
         {visibleActiveTab === "history" && (
           <HistoryTab group={group} search={search} onSearchChange={onSearchChange} />
         )}
       </TabsContent>
       {canManageGroup && (
-        <TabsContent value="settings" className="mt-6">
+        <TabsContent value="settings" className="mt-4 md:mt-6">
           {visibleActiveTab === "settings" && <SettingsTab group={group} />}
         </TabsContent>
       )}

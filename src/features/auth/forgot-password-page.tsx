@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AuthFormField } from "./components/auth-form-field";
 import { AuthPageLayout } from "./components/auth-page-layout";
+import { StickerSays } from "@/components/sticker-says";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 
@@ -30,18 +31,22 @@ export function ForgotPasswordPage() {
   return (
     <AuthPageLayout
       title="Recuperar senha"
-      description="Informe seu e-mail para receber um link de recuperação."
-      mobileEyebrow="Sua conta"
+      description={sent ? undefined : "Informe seu e-mail para receber um link de recuperação."}
       footer={
-        <Link to="/login" className="text-primary">
+        <Link
+          to="/login"
+          className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4"
+        >
           Voltar ao login
         </Link>
       }
     >
       {sent ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Se o e-mail estiver cadastrado, enviaremos um link de recuperação.
-        </p>
+        <div role="status">
+          <StickerSays>
+            <p>Se o e-mail estiver cadastrado, enviaremos um link de recuperação.</p>
+          </StickerSays>
+        </div>
       ) : (
         <form onSubmit={submit} className="space-y-5">
           <AuthFormField

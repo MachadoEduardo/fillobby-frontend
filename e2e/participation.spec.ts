@@ -87,7 +87,7 @@ test("permite inscrição logo após a votação e saída voluntária antes da p
     await expect(memberCard.getByRole("button", { name: "Não estou pronto" })).toBeVisible();
     await memberCard.getByRole("button", { name: "Sair da partida" }).click();
     await expect(memberCard.getByRole("button", { name: "Quero jogar" })).toBeVisible();
-    await expect(memberCard.getByText("0/2 jogadores")).toBeVisible();
+    await expect(memberCard.getByText("0 de 2 jogadores")).toBeVisible();
 
     await ownerPage.goto(`/groups/${group.id}?tab=sessions`);
     const ownerCard = ownerPage.getByRole("article", { name: `Partida: ${gameTitle}` });

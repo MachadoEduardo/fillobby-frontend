@@ -212,8 +212,9 @@ npm run lint
 ## Convites por link
 
 O convite de grupo pode ser compartilhado como `/invite/:code`. A rota é pública,
-preserva o código durante cadastro e login e só associa a pessoa ao grupo após
-ela confirmar “Entrar no grupo”. O botão “Compartilhar link” no cabeçalho do
+mostra o nome do grupo, preserva o código durante cadastro e login e só associa a
+pessoa ao grupo após ela confirmar “Entrar no grupo”. O cadastro já entra na conta;
+se esse login falhar, a pessoa é levada à tela de entrada com o convite preservado. O botão “Compartilhar link” no cabeçalho do
 grupo fica disponível para quem pode ver o código; se o navegador não oferecer
 compartilhamento nativo, o link é copiado. O estado vazio da fila orienta o
 primeiro passo após a entrada.

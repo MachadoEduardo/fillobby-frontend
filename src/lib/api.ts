@@ -1,6 +1,6 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./generated/openapi";
-import type { ApiErrorPayload, Platform, PublicUser, QueueStatus } from "./api-types";
+import type { ApiErrorPayload, Platform, PublicUser, QueueStatus, Sticker } from "./api-types";
 
 export const API_BASE_URL =
   typeof window === "undefined" ? "http://localhost:5173" : window.location.origin;
@@ -256,6 +256,8 @@ export const api = {
     }) => unwrap(client.PATCH("/api/v1/profile/password", { body: input })),
     updatePreferences: (preferredPlatforms: Platform[]) =>
       unwrap(client.PATCH("/api/v1/profile/preferences", { body: { preferredPlatforms } })),
+    updateSticker: (sticker: Sticker) =>
+      unwrap(client.PATCH("/api/v1/profile/sticker", { body: { sticker } })),
     uploadAvatar: (file: File) =>
       request<PublicUser>("/api/v1/profile/avatar", {
         method: "PUT",
@@ -275,6 +277,10 @@ export const api = {
       unwrap(client.GET("/api/v1/groups", { params: { query } })),
     create: (input: { name: string; description?: string | null }) =>
       unwrap(client.POST("/api/v1/groups", { body: input })),
+    getInvite: (inviteCode: string) =>
+      unwrap(
+        client.GET("/api/v1/groups/invites/{inviteCode}", { params: { path: { inviteCode } } }),
+      ),
     join: (input: { inviteCode: string }) =>
       unwrap(client.POST("/api/v1/groups/join", { body: input })),
     get: (groupId: string) =>
@@ -555,13 +561,4 @@ export const api = {
         }),
       ),
   },
-};
-
-export type QueueStatusLabelMap = Record<QueueStatus, string>;
-export const QUEUE_STATUS_LABEL: QueueStatusLabelMap = {
-  SUGGESTED: "Sugerido",
-  VOTING: "Em votação",
-  SELECTED: "Selecionado",
-  ARCHIVED: "Arquivado",
-  CANCELLED: "Cancelado",
 };

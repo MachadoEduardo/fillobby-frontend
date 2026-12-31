@@ -14,9 +14,9 @@ export function GroupCard({ group }: GroupCardProps) {
       to="/groups/$groupId"
       params={{ groupId: group.id }}
       aria-label={`Abrir o grupo ${group.name}`}
-      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="group block rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      <Card className="h-full border-border bg-card/70 shadow-none transition-colors group-hover:border-input group-hover:bg-card">
+      <Card className="h-full transition-colors group-hover:border-input">
         <CardContent className="flex h-full min-h-48 flex-col p-5">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-muted font-mono text-sm font-semibold text-foreground">

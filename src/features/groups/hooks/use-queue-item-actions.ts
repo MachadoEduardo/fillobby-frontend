@@ -9,61 +9,48 @@ export function useQueueItemActions(groupId: string, item: QueueItem) {
   const queryClient = useQueryClient();
 
   function invalidateRelatedQueries() {
-    void queryClient.invalidateQueries({
-      queryKey: queryKeys.queue.list(groupId),
-    });
-    void queryClient.invalidateQueries({
-      queryKey: queryKeys.history.root(groupId),
-    });
-    void queryClient.invalidateQueries({
-      queryKey: queryKeys.votes.list(groupId, item.id),
-    });
-    void queryClient.invalidateQueries({
-      queryKey: queryKeys.votingRounds.list(groupId),
-    });
+    return Promise.all(
+      [
+        queryKeys.queue.list(groupId),
+        queryKeys.history.root(groupId),
+        queryKeys.votes.list(groupId, item.id),
+        queryKeys.votingRounds.list(groupId),
+      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    );
   }
 
-  const vote = useMutation({
-    mutationFn: () => api.votes.create(groupId, item.id),
-    onSuccess: () => {
-      invalidateRelatedQueries();
+  // Devolver a promessa mantém o voto pendente até a lista chegar, e a tela não pisca.
+  // Voto recusado não espera a lista: a tela volta na hora ao que está gravado.
+  const changeVote = useMutation({
+    mutationFn: async (vote: boolean) => {
+      await (vote ? api.votes.create(groupId, item.id) : api.votes.removeOwn(groupId, item.id));
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.code === "VOTE_ALREADY_EXISTS") {
-        invalidateRelatedQueries();
-        return;
-      }
+      const alreadyApplied =
+        error instanceof ApiError && ["VOTE_ALREADY_EXISTS", "VOTE_NOT_FOUND"].includes(error.code);
+      if (alreadyApplied) return invalidateRelatedQueries();
       toast.error(getQueueActionError(error));
+      void invalidateRelatedQueries();
     },
+    onSuccess: invalidateRelatedQueries,
   });
-
-  const removeVote = useMutation({
-    mutationFn: () => api.votes.removeOwn(groupId, item.id),
-    onSuccess: () => {
-      invalidateRelatedQueries();
-    },
-    onError: (error) => {
-      if (error instanceof ApiError && error.code === "VOTE_NOT_FOUND") {
-        invalidateRelatedQueries();
-        return;
-      }
-      toast.error(getQueueActionError(error));
-    },
-  });
+  const voted = changeVote.isPending ? changeVote.variables : item.viewerHasVoted;
+  const unsavedVote = Number(voted) - Number(item.viewerHasVoted);
 
   const cancel = useMutation({
     mutationFn: () => api.queue.cancel(groupId, item.id),
     onSuccess: () => {
       toast.success("Item cancelado.");
-      invalidateRelatedQueries();
+      void invalidateRelatedQueries();
     },
     onError: (error) => toast.error(getQueueActionError(error)),
   });
 
   return {
-    hasVoted: item.viewerHasVoted,
-    vote,
-    removeVote,
+    voted,
+    voteCount: item.voteCount + unsavedVote,
+    votePending: changeVote.isPending,
+    toggleVote: () => changeVote.mutate(!voted),
     cancel,
   };
 }

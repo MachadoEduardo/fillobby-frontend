@@ -67,8 +67,8 @@ test("desempata uma rodada e mantém a sugestão não escolhida", async ({ brows
     await voterPage.goto(`/groups/${group.id}`);
     for (const title of titles) {
       const card = voterPage.getByRole("article", { name: `Jogo na fila: ${title}` });
-      await card.getByRole("button", { name: "Votar neste jogo" }).click();
-      await expect(card.getByRole("button", { name: "Remover voto" })).toBeVisible();
+      await card.getByRole("button", { name: `Votar em ${title}` }).click();
+      await expect(card.getByRole("button", { name: /Remover voto/ })).toBeVisible();
     }
 
     await ownerPage.reload();
@@ -85,8 +85,8 @@ test("desempata uma rodada e mantém a sugestão não escolhida", async ({ brows
       ownerPage.getByRole("article", { name: `Jogo na fila: ${titles[1]}` }),
     ).toHaveCount(0);
     const losingItem = ownerPage.getByRole("article", { name: `Jogo na fila: ${titles[0]}` });
-    await expect(losingItem.getByText("Sugerido", { exact: true })).toBeVisible();
-    await expect(losingItem.getByText("0", { exact: true })).toBeVisible();
+    await expect(losingItem.getByText(/^Sugerido por/)).toBeVisible();
+    await expect(losingItem.getByRole("button", { name: /Votar em/ })).toHaveCount(0);
   } finally {
     await ownerContext.close();
     await voterContext.close();

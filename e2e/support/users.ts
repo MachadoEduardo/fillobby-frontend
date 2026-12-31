@@ -32,7 +32,7 @@ export async function registerViaApi(request: APIRequestContext, user: TestUser)
   expect(response.ok(), await response.text()).toBe(true);
 }
 
-export async function registerAndLoginViaUi(page: Page, user: TestUser) {
+export async function registerViaUi(page: Page, user: TestUser) {
   await page.goto("/register");
   const registerButton = page.getByRole("button", { name: "Criar conta" });
 
@@ -48,8 +48,8 @@ export async function registerAndLoginViaUi(page: Page, user: TestUser) {
   await registerButton.click();
   expect((await registrationResponse).ok()).toBe(true);
 
-  await expect(page).toHaveURL(/\/login$/);
-  await loginViaUi(page, user);
+  await expect(page).toHaveURL(/\/groups$/);
+  await expect(page.getByRole("heading", { name: "Seus grupos" })).toBeVisible();
 }
 
 export async function loginViaUi(page: Page, user: TestUser) {

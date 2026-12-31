@@ -1,15 +1,17 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AuthFormField } from "@/features/auth/components/auth-form-field";
 import { AuthPageLayout } from "@/features/auth/components/auth-page-layout";
+import { SignedInRedirect } from "@/features/auth/components/signed-in-redirect";
 import { Button } from "@/components/ui/button";
+import { useInvite } from "@/features/groups/hooks/use-invite";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 export function LoginPage({ inviteCode }: { inviteCode?: string }) {
-  const { login, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const { login, isLoading, isAuthenticated } = useAuth();
+  const { groupName } = useInvite(inviteCode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,11 +28,6 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
     try {
       await login(email, password);
       toast.success("Bem-vindo de volta!");
-      if (inviteCode) {
-        navigate({ to: "/invite/$code", params: { code: inviteCode }, replace: true });
-      } else {
-        navigate({ to: "/groups" });
-      }
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : "Erro ao entrar.");
     } finally {
@@ -38,25 +35,30 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
     }
   }
 
+  if (isAuthenticated) return <SignedInRedirect inviteCode={inviteCode} />;
+
   return (
     <AuthPageLayout
       title="Entre na sua conta"
-      description="Acesse seus grupos, acompanhe os votos e encontre a galera pronta para jogar."
-      mobileEyebrow="Bem-vindo de volta"
+      description={
+        groupName
+          ? `Depois é só confirmar sua entrada em ${groupName}.`
+          : "A galera já está na página. Só falta você."
+      }
       footer={
         <>
           Ainda não tem conta?{" "}
           <Link
             to="/register"
             search={{ invite: inviteCode }}
-            className="font-semibold text-[#23B5D3] transition-colors hover:text-[#72D5E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#23B5D3]"
+            className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             Criar conta
           </Link>
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <AuthFormField
           id="email"
           label="E-mail"
@@ -77,14 +79,17 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
         />
         <Button
           type="submit"
-          className="w-full bg-[#23B5D3] text-[#0F1C21] hover:bg-[#72D5E8]"
+          className="w-full"
           disabled={!isHydrated || isLoading || isSubmitting}
         >
           {isSubmitting ? "Entrando..." : "Entrar"}
         </Button>
       </form>
-      <div className="mt-4 text-center">
-        <Link to="/forgot-password" className="text-sm text-primary hover:underline">
+      <div className="mt-2 text-center">
+        <Link
+          to="/forgot-password"
+          className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+        >
           Esqueci minha senha
         </Link>
       </div>

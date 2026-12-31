@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Celular baixo (iPhone SE, ou barra do navegador aberta): a ação principal vem antes do enfeite. */
+@custom-variant short {
+  @media (max-width: 39.99rem) and (max-height: 42rem) {
+    @slot;
+  }
+}
+
 /*
  * Design system definition.
  *
@@ -53,6 +60,7 @@
   --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
@@ -63,7 +71,8 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-signal: var(--signal);
   --color-signal-foreground: var(--signal-foreground);
-  --color-atmosphere: var(--atmosphere);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-status-suggested: var(--status-suggested);
   --color-status-voting: var(--status-voting);
   --color-status-waiting: var(--status-waiting);
@@ -72,102 +81,136 @@
   --color-status-completed: var(--status-completed);
   --color-status-cancelled: var(--status-cancelled);
   --font-sans: "Archivo", "Segoe UI", sans-serif;
+  --font-display: "Gabarito", "Archivo", "Segoe UI", sans-serif;
   --font-mono: "Roboto Mono", "SFMono-Regular", Consolas, monospace;
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: #f5f1e8;
-  --foreground: #202a2e;
-  --card: #fffdf8;
-  --card-foreground: #202a2e;
-  --popover: #fffdf8;
-  --popover-foreground: #202a2e;
-  --primary: #23b5d3;
-  --primary-foreground: #0f1c21;
-  --secondary: #e5ebe7;
-  --secondary-foreground: #17313a;
-  --muted: #ebe8df;
-  --muted-foreground: #5d696c;
-  --accent: #e9e4f1;
-  --accent-foreground: #202a2e;
-  --destructive: #b63f3a;
-  --destructive-foreground: #fff8f5;
-  --border: #d8ddd8;
-  --input: #c5cdc8;
-  --ring: #23b5d3;
-  --brand: #17313a;
-  --brand-foreground: #f5f1e8;
-  --signal: #23b5d3;
-  --signal-foreground: #0f1c21;
-  --atmosphere: #735a8f;
-  --status-suggested: #647174;
-  --status-voting: #3f6f8c;
-  --status-waiting: #946516;
-  --status-ready: #58734b;
-  --status-playing: #b94f2e;
-  --status-completed: #65716f;
-  --status-cancelled: #b63f3a;
+  /* Recorte e barra de gestos do aparelho; zero em telas retangulares. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --radius: 1rem;
+  --background: #ffffff;
+  --foreground: #15161e;
+  --card: #ecedf3;
+  --card-foreground: #15161e;
+  --popover: #ffffff;
+  --popover-foreground: #15161e;
+  --primary: #15161e;
+  --primary-foreground: #ffffff;
+  --secondary: #dfe1ea;
+  --secondary-foreground: #15161e;
+  --muted: #e2e4ec;
+  --muted-foreground: #4a4c5a;
+  --accent: #dfe1ea;
+  --accent-foreground: #15161e;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #d3d5e0;
+  --input: #777a8c;
+  --ring: #15161e;
+  --brand: #22242f;
+  --brand-foreground: #ffffff;
+  --signal: #ff5f26;
+  --signal-foreground: #15161e;
+  --highlight: #c9f23d;
+  --highlight-foreground: #15161e;
+  --status-suggested: #4a4c5a;
+  --status-voting: #3a45b5;
+  --status-waiting: #7a4e00;
+  --status-ready: #3d6300;
+  --status-playing: #ad3409;
+  --status-completed: #4a4c5a;
+  --status-cancelled: #b3261e;
   --chart-1: #23b5d3;
   --chart-2: #4f7d83;
   --chart-3: #17313a;
   --chart-4: #ba8b32;
   --chart-5: #718057;
-  --sidebar: #0f1c21;
-  --sidebar-foreground: #f5f1e8;
-  --sidebar-primary: #fff8f5;
-  --sidebar-primary-foreground: #0f1c21;
-  --sidebar-accent: #241b3d;
-  --sidebar-accent-foreground: #f5f1e8;
-  --sidebar-border: #30434a;
-  --sidebar-ring: #23b5d3;
+  --sidebar: #ecedf3;
+  --sidebar-foreground: #15161e;
+  --sidebar-muted-foreground: #4a4c5a;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #15161e;
+  --sidebar-accent: #dfe1ea;
+  --sidebar-accent-foreground: #15161e;
+  --sidebar-border: #d3d5e0;
+  --sidebar-ring: #15161e;
 }
 
 .dark {
-  --background: #0f1c21;
-  --foreground: #f5f1e8;
-  --card: #13282f;
-  --card-foreground: #f5f1e8;
-  --popover: #13282f;
-  --popover-foreground: #f5f1e8;
-  --primary: #23b5d3;
-  --primary-foreground: #13282f;
-  --secondary: #243a41;
-  --secondary-foreground: #f5f1e8;
-  --muted: #23353b;
-  --muted-foreground: #aab7b5;
-  --accent: #241b3d;
-  --accent-foreground: #f5f1e8;
-  --destructive: #df6a61;
-  --destructive-foreground: #211513;
-  --border: #30434a;
-  --input: #40545a;
-  --ring: #23b5d3;
-  --brand: #13282f;
-  --brand-foreground: #f5f1e8;
-  --signal: #23b5d3;
-  --signal-foreground: #0f1c21;
-  --atmosphere: #735a8f;
-  --status-suggested: #aab7b5;
-  --status-voting: #8db7d0;
-  --status-waiting: #d9ad57;
-  --status-ready: #9bb489;
-  --status-playing: #f0936d;
-  --status-completed: #aab7b5;
-  --status-cancelled: #ef8a82;
+  --background: #15161e;
+  --foreground: #ffffff;
+  --card: #22242f;
+  --card-foreground: #ffffff;
+  --popover: #22242f;
+  --popover-foreground: #ffffff;
+  --primary: #c9f23d;
+  --primary-foreground: #15161e;
+  --secondary: #343746;
+  --secondary-foreground: #ffffff;
+  --muted: #2c2f3c;
+  --muted-foreground: #b9bccb;
+  --accent: #343746;
+  --accent-foreground: #ffffff;
+  --destructive: #ff8a80;
+  --destructive-foreground: #15161e;
+  --border: #393c4c;
+  --input: #7d8196;
+  --ring: #c9f23d;
+  --brand: #22242f;
+  --brand-foreground: #ffffff;
+  --signal: #ff5f26;
+  --signal-foreground: #15161e;
+  --highlight: #c9f23d;
+  --highlight-foreground: #15161e;
+  --status-suggested: #b9bccb;
+  --status-voting: #aab4ff;
+  --status-waiting: #ffc45c;
+  --status-ready: #c9f23d;
+  --status-playing: #ff9a73;
+  --status-completed: #b9bccb;
+  --status-cancelled: #ff8a80;
   --chart-1: #23b5d3;
   --chart-2: #74a2a6;
   --chart-3: #aac2c1;
   --chart-4: #d3a84d;
   --chart-5: #93a472;
-  --sidebar: #0f1c21;
-  --sidebar-foreground: #f5f1e8;
-  --sidebar-primary: #23b5d3;
-  --sidebar-primary-foreground: #0f1c21;
-  --sidebar-accent: #241b3d;
-  --sidebar-accent-foreground: #f5f1e8;
-  --sidebar-border: #30434a;
-  --sidebar-ring: #23b5d3;
+  --sidebar: #2c2f3c;
+  --sidebar-foreground: #ffffff;
+  --sidebar-muted-foreground: #b9bccb;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #15161e;
+  --sidebar-accent: #3b3f50;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #44485a;
+  --sidebar-ring: #c9f23d;
+}
+
+/* Blocos de destaque iguais nos dois temas, sempre com tinta escura: partida e votação. */
+:is(.album-page, .voting-page) {
+  --foreground: #15161e;
+  --muted-foreground: #15161e;
+  --primary: #15161e;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #15161e;
+  --border: #15161e;
+  --input: #15161e;
+  --ring: #15161e;
+}
+
+.album-page {
+  --background: #ff8354;
+  --accent: #ff8354;
+}
+
+.voting-page {
+  --background: #e2fa8c;
+  --muted: #c9f23d;
+  --status-voting: #15161e;
+  --accent: #c9f23d;
 }
 
 @layer base {
@@ -175,7 +218,15 @@
     border-color: var(--color-border);
   }
 
+  /* O foco pelo teclado não para atrás da navegação inferior do celular. */
+  @media (max-width: 47.99rem) {
+    html {
+      scroll-padding-bottom: calc(6rem + var(--safe-bottom));
+    }
+  }
+
   body {
+    padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
     background-color: var(--color-background);
     color: var(--color-foreground);
     min-width: 320px;
@@ -185,8 +236,14 @@
     text-rendering: optimizeLegibility;
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
   ::selection {
-    background: color-mix(in srgb, var(--signal) 30%, transparent);
+    background: color-mix(in srgb, var(--highlight) 55%, transparent);
   }
 
   button,
@@ -198,34 +255,28 @@
 @layer components {
   .brand-wordmark {
     color: var(--foreground);
-    font-size: 1.125rem;
-    font-weight: 700;
-    letter-spacing: -0.04em;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
   .app-page {
     background: var(--background);
-    background-image: radial-gradient(
-      circle at 88% 4%,
-      color-mix(in srgb, var(--atmosphere) 14%, transparent),
-      transparent 30rem
-    );
   }
 
   .page-heading {
-    font-size: clamp(1.65rem, 3vw, 2.15rem);
-    line-height: 1.12;
-    font-weight: 700;
-    letter-spacing: -0.04em;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.025em;
   }
 
   .eyebrow {
-    color: var(--signal);
-    font-family: "Roboto Mono", "SFMono-Regular", Consolas, monospace;
-    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
   }
 
   .mono-data {
@@ -237,11 +288,43 @@
   @keyframes enter-up {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(8px);
     }
   }
 
+  @keyframes sticker-on {
+    from {
+      opacity: 0;
+      transform: scale(1.25) rotate(-8deg);
+    }
+  }
+
+  @keyframes everyone-ready {
+    40% {
+      transform: translateY(-12px) rotate(-3deg);
+    }
+  }
+
+  /* A página inteira pula junto quando a última pessoa confirma. */
+  .everyone-ready {
+    animation: everyone-ready 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .sticker-on {
+    animation: sticker-on 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
   .page-enter {
-    animation: enter-up 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: enter-up 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
 }

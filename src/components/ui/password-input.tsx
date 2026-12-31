@@ -4,12 +4,10 @@ import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-type PasswordInputProps = Omit<React.ComponentProps<typeof Input>, "type"> & {
-  toggleClassName?: string;
-};
+type PasswordInputProps = Omit<React.ComponentProps<typeof Input>, "type">;
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, disabled, id, toggleClassName, ...props }, ref) => {
+  ({ className, disabled, id, ...props }, ref) => {
     const [isPasswordVisible, setIsPasswordVisible] = React.useState(false);
     const toggleLabel = isPasswordVisible ? "Ocultar senha" : "Mostrar senha";
     const VisibilityIcon = isPasswordVisible ? EyeOff : Eye;
@@ -22,7 +20,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           id={id}
           type={isPasswordVisible ? "text" : "password"}
           disabled={disabled}
-          className={cn("pr-10", className)}
+          className={cn("pr-12", className)}
         />
         <button
           type="button"
@@ -32,10 +30,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           title={toggleLabel}
           disabled={disabled}
           onClick={() => setIsPasswordVisible((isVisible) => !isVisible)}
-          className={cn(
-            "absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
-            toggleClassName,
-          )}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50"
         >
           <VisibilityIcon className="size-4" aria-hidden="true" />
         </button>

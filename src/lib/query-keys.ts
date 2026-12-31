@@ -9,6 +9,9 @@ export const queryKeys = {
   group: {
     detail: (groupId: string) => ["group", groupId] as const,
   },
+  invites: {
+    detail: (inviteCode: string) => ["invites", inviteCode] as const,
+  },
   queue: {
     list: (groupId: string) => ["queue", groupId] as const,
   },
