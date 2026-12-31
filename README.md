@@ -149,6 +149,7 @@ Copy-Item .env.example .env
 | Variável       | Obrigatória | Exemplo                 | Finalidade          |
 | -------------- | ----------- | ----------------------- | ------------------- |
 | `API_PROXY_TARGET` | Sim em produção | `https://fillobby-backend.onrender.com` | Destino do proxy `/api` no servidor |
+| `PROXY_SECRET` | Sim em produção | valor aleatório longo | Prova ao backend que o IP do cliente foi informado por este servidor; use o mesmo valor nos dois |
 
 Para consumir a API publicada:
 
@@ -157,6 +158,8 @@ API_PROXY_TARGET=https://fillobby-backend.onrender.com
 ```
 
 O navegador acessa `/api` no domínio do frontend; o servidor encaminha as chamadas ao backend.
+
+O IP do cliente vem do cabeçalho `x-real-ip`, definido pela Vercel. Em outra hospedagem, só configure `PROXY_SECRET` se ela também sobrescrever esse cabeçalho; caso contrário, qualquer pessoa poderia forjar o próprio IP. O servidor de desenvolvimento usa o proxy do Vite e não envia essa identificação: para testá-la, use a build de produção.
 
 ## Execução
 
@@ -317,7 +320,7 @@ O projeto usa o preset da Vercel no TanStack Start. A variável `NITRO_PRESET` �
 
 1. importe o repositório na Vercel;
 2. mantenha o comando de build `npm run build`;
-3. configure `API_PROXY_TARGET` com a URL pública do backend; remova a antiga `VITE_API_URL`;
+3. configure `API_PROXY_TARGET` com a URL pública do backend e `PROXY_SECRET` com o mesmo valor do backend; remova a antiga `VITE_API_URL`;
 4. faça o deploy;
 5. configure a URL gerada como `FRONTEND_URL` no backend;
 6. faça novo deploy do backend caso a origem tenha mudado.

@@ -47,6 +47,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Tells the API which client a request came from, so rate limits are not shared by everyone.
+// The hosting platform sets x-real-ip; the secret proves to the API that this proxy sent it.
+function identifyClient(headers: Headers) {
+  const clientIp = headers.get("x-real-ip");
+  const secret = process.env.PROXY_SECRET;
+  headers.delete("x-fillobby-client-ip");
+  headers.delete("x-fillobby-proxy-secret");
+  if (!clientIp || !secret) return;
+  headers.set("x-fillobby-client-ip", clientIp);
+  headers.set("x-fillobby-proxy-secret", secret);
+}
+
 async function proxyApiRequest(request: Request): Promise<Response> {
   const target =
     process.env.API_PROXY_TARGET ??
@@ -59,6 +71,7 @@ async function proxyApiRequest(request: Request): Promise<Response> {
   headers.delete("host");
   headers.delete("connection");
   headers.delete("content-length");
+  identifyClient(headers);
 
   try {
     const proxied = await fetch(destination, {
