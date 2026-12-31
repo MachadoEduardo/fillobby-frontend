@@ -299,6 +299,17 @@
     }
   }
 
+  @keyframes everyone-ready {
+    40% {
+      transform: translateY(-12px) rotate(-3deg);
+    }
+  }
+
+  /* A página inteira pula junto quando a última pessoa confirma. */
+  .everyone-ready {
+    animation: everyone-ready 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
   .sticker-on {
     animation: sticker-on 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }

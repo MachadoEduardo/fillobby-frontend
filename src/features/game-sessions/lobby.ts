@@ -41,6 +41,31 @@ export function isLobby(item: GameSession) {
   return item.status === "DRAFT" || item.status === "READY";
 }
 
+export type CelebrationStage = "opened-ready" | "waiting" | "celebrating" | "done";
+
+export function initialCelebration(item: GameSession): CelebrationStage {
+  return isEveryoneReady(item) ? "opened-ready" : "waiting";
+}
+
+/**
+ * Comemora uma única vez, e só se a pessoa viu alguém faltar antes: abrir a tela com todos já
+ * prontos não comemora, e desmarcar e confirmar de novo não repete.
+ */
+export function nextCelebration(stage: CelebrationStage, item: GameSession): CelebrationStage {
+  if (isEveryoneReady(item)) return stage === "waiting" ? "celebrating" : stage;
+  if (stage === "opened-ready") return "waiting";
+  return stage === "celebrating" ? "done" : stage;
+}
+
+/** Uma pessoa sozinha ainda não é uma galera pronta. */
+function isEveryoneReady(item: GameSession) {
+  return (
+    isLobby(item) &&
+    item.participantIds.length > 1 &&
+    item.participantIds.every((id) => item.readyUserIds.includes(id))
+  );
+}
+
 const PRIORITY = { confirm: 0, join: 1, wait: 2, playing: 3 };
 
 function priorityOf(item: GameSession, viewerId: string | undefined) {

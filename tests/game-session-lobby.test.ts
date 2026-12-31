@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { GameSession } from "../src/lib/api-types";
-import { describeLobby, orderByPendingStep } from "../src/features/game-sessions/lobby";
+import {
+  describeLobby,
+  initialCelebration,
+  nextCelebration,
+  orderByPendingStep,
+} from "../src/features/game-sessions/lobby";
 
 function lobby({
   players = [],
@@ -85,6 +90,39 @@ describe("lobby da partida", () => {
       emptySlots: 0,
       full: true,
     });
+  });
+});
+
+describe("momento todos prontos", () => {
+  function session(players: string[], ready: string[], status = "DRAFT") {
+    return { status, participantIds: players, readyUserIds: ready } as unknown as GameSession;
+  }
+  const waiting = session(["a", "b"], ["a"]);
+  const everyone = session(["a", "b"], ["a", "b"], "READY");
+
+  /** Estado a cada atualização da partida enquanto a tela está aberta. */
+  function watch(first: GameSession, ...updates: GameSession[]) {
+    let stage = initialCelebration(first);
+    return updates.map((item) => (stage = nextCelebration(stage, item)));
+  }
+
+  it("comemora quando a última pessoa confirma e não repete na mesma tela", () => {
+    expect(watch(waiting, everyone, everyone, waiting, everyone)).toEqual([
+      "celebrating",
+      "celebrating",
+      "done",
+      "done",
+    ]);
+  });
+
+  it("não comemora ao abrir com todos prontos, só se alguém faltar e confirmar depois", () => {
+    expect(watch(everyone, everyone)).toEqual(["opened-ready"]);
+    expect(watch(everyone, waiting, everyone)).toEqual(["waiting", "celebrating"]);
+  });
+
+  it("não comemora com uma pessoa só nem quando a partida começa", () => {
+    expect(watch(session(["a"], []), session(["a"], ["a"], "READY"))).toEqual(["waiting"]);
+    expect(watch(waiting, session(["a", "b"], ["a", "b"], "PLAYING"))).toEqual(["waiting"]);
   });
 });
 

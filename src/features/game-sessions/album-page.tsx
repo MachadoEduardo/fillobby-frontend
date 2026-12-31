@@ -9,10 +9,12 @@ export function AlbumPage({
   item,
   viewerId,
   emptySlots,
+  celebrating,
 }: {
   item: GameSession;
   viewerId: string | undefined;
   emptySlots: number;
+  celebrating: boolean;
 }) {
   // Só anima quem entrou ou mudou de estado depois que a página abriu.
   const [initialReadiness] = useState(
@@ -34,7 +36,10 @@ export function AlbumPage({
         return (
           <li
             key={person.id}
-            className="flex min-w-0 flex-col items-center rounded-2xl bg-background px-2 py-3 text-center"
+            className={cn(
+              "flex min-w-0 flex-col items-center rounded-2xl bg-background px-2 py-3 text-center",
+              celebrating && "everyone-ready",
+            )}
           >
             <PersonAvatar
               key={String(ready)}

@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 import { AlbumPage } from "./album-page";
-import { canJoinLobby, describeLobby, isLobby } from "./lobby";
+import { canJoinLobby, describeLobby, initialCelebration, isLobby, nextCelebration } from "./lobby";
 import { ParticipantsDialog } from "./participants-dialog";
 
 type Action =
@@ -19,6 +19,9 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
   const { user } = useAuth();
   const client = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [celebration, setCelebration] = useState(() => initialCelebration(item));
+  const currentCelebration = nextCelebration(celebration, item);
+  if (currentCelebration !== celebration) setCelebration(currentCelebration);
   const admin = group.role === "OWNER" || group.role === "ADMIN";
   const editable = isLobby(item);
   const participating = Boolean(user && item.participantIds.includes(user.id));
@@ -135,7 +138,12 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
         </Button>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <AlbumPage item={item} viewerId={user?.id} emptySlots={editable ? lobby.emptySlots : 0} />
+        <AlbumPage
+          item={item}
+          viewerId={user?.id}
+          emptySlots={editable ? lobby.emptySlots : 0}
+          celebrating={currentCelebration === "celebrating"}
+        />
         {canStart && (
           <Button
             size="lg"
