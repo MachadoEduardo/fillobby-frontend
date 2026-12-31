@@ -62,7 +62,7 @@ test("vê o grupo do convite, cria a conta e só entra no grupo ao confirmar", a
   await page.getByRole("button", { name: "Entrar no grupo" }).click();
   expect((await firstJoin).status()).toBe(201);
   await expect(page.getByRole("heading", { name: groupName })).toBeVisible();
-  await expect(page.getByText("Sugira o primeiro jogo", { exact: false })).toBeVisible();
+  await expect(page.getByText("Sugira o primeiro", { exact: false })).toBeVisible();
 
   await page.goto(invitePath);
   const repeatedJoin = page.waitForResponse(

@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, Gamepad2, LoaderCircle } from "lucide-react";
+import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataRefreshStatus } from "@/components/data-refresh-status";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StickerSays } from "@/components/sticker-says";
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
 import { SuggestGameDialog } from "@/features/groups/components/queue/suggest-game-dialog";
 import { api } from "@/lib/api";
@@ -85,6 +86,7 @@ export function QueueTab({ group }: { group: Group }) {
           {canStartRound && <StartRoundDialog groupId={group.id} onChange={refreshRound} />}
           <SuggestGameDialog
             groupId={group.id}
+            queueItems={queueQuery.data?.queueItems ?? []}
             triggerVariant={canStartRound || isVotingOpen ? "outline" : "default"}
           />
         </div>
@@ -124,15 +126,10 @@ export function QueueTab({ group }: { group: Group }) {
         </div>
       )}
       {queueQuery.data?.queueItems.length === 0 && (
-        <div className="rounded-xl border bg-card/70 px-6 py-14 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border bg-muted text-foreground">
-            <Gamepad2 className="h-5 w-5" />
-          </div>
-          <h3 className="mt-4 text-lg font-semibold">A fila está livre</h3>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Sugira o primeiro jogo e dê ao grupo um ponto de partida para a próxima sessão.
-          </p>
-        </div>
+        <StickerSays sleeping>
+          <h3 className="text-lg font-bold">Zzz... ninguém sugeriu nada ainda</h3>
+          <p>Me acorda com um jogo! Sugira o primeiro e a galera decide.</p>
+        </StickerSays>
       )}
       {suggestions.length > 0 && (
         <ul className="space-y-2">

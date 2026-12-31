@@ -3308,6 +3308,7 @@ components:
             $ref: "#/components/schemas/ObjectId"
         selfEnrollmentEnabled:
           type: boolean
+          description: Novas partidas começam com `true`. A administração pode fechar as inscrições.
         startedAt: &a2
           type:
             - string

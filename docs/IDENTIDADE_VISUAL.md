@@ -99,6 +99,21 @@ O movimento marca mudanças que importam: voto, prontidão, lobby completo e res
 
 Fotografia, se usada, deve mostrar amigos no momento anterior ou posterior à partida, com luz doméstica e enquadramento documental. As 12 figurinhas são pessoas originais do universo gamer, geek e pop, com traço, contorno branco e paleta comuns; não copiar personagens de terceiros. Os desenhos ficam em `public/stickers/`, com o mesmo nome do valor na API, e aparecem por `PersonAvatar`; quem envia foto vê a foto no lugar da figurinha. A voz é breve, amistosa e orientada à ação: “A galera está pronta” funciona melhor que “Status alterado com sucesso”.
 
+### Como o Fillobby conversa
+
+A referência de conexão com a pessoa é o Duolingo: gente reconhecível, cor com função e resposta imediata. O que vale aqui, sempre pensado primeiro para o celular (360–390 px, polegar, uma ação principal por tela):
+
+1. **Uma pessoa fala, não o sistema.** O Suporte (figurinha de fone) é a voz do app nos estados vazios e nas perguntas, por `StickerSays`. É sempre a mesma pessoa; as outras figurinhas representam quem usa o app.
+2. **Todo vazio tem saída.** A mensagem diz o que falta e o botão ao lado resolve ali mesmo, sem mandar a pessoa para outra tela.
+3. **Reação proporcional.** Voto e prontidão reagem no próprio item; comemoração só quando o lobby enche ou a partida termina. Nada de janelas de recompensa em sequência.
+4. **Sem culpa.** Não há sequência diária, cobrança por ausência nem figurinha triste para pressionar. O personagem dorme e convida, nunca acusa.
+5. **Cor tem significado.** Limão é ação e o que está acontecendo agora; se enfeita, sai.
+6. **Humor na borda, clareza no centro.** A brincadeira fica na fala; botão, erro e regra são literais. Em erro, não há piada.
+
+Antes de aprovar uma tela, procurar estes sinais de desenho sem autor: gradiente ou brilho decorativo; tudo dentro de cartão, com o mesmo raio e o mesmo peso; ícone genérico em caixinha acima do título; selo ou texto em maiúsculas que não informa; frase que serviria a qualquer produto; texto que explica o óbvio; estado vazio, de erro ou de espera esquecido. A pergunta final é: trocando o nome, esta tela serviria a outro app? Se sim, falta decisão.
+
+Fontes: [linguagem de formas](https://blog.duolingo.com/shape-language-duolingos-art-style/) e [revisão das abas](https://blog.duolingo.com/core-tabs-redesign/) do Duolingo; [entrevista à Apple](https://developer.apple.com/news/?id=jhkvppla); [estudo sobre mau uso da gamificação](https://arxiv.org/abs/2203.16175); [60 sinais de slop](https://supercharge.design/blog/60-signs-of-ai-slop-in-ui-design); [Spot the slop](https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c); discussão no [Hacker News](https://news.ycombinator.com/item?id=47864393).
+
 ## 7. Plano de execução
 
 1. Base visual: tokens, fontes, componentes e navegação.

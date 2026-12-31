@@ -1580,6 +1580,7 @@ export interface components {
             participantIds: components["schemas"]["ObjectId"][];
             /** @description Sempre é subconjunto de `participantIds`. */
             readyUserIds: components["schemas"]["ObjectId"][];
+            /** @description Novas partidas começam com `true`. A administração pode fechar as inscrições. */
             selfEnrollmentEnabled: boolean;
             /** Format: date-time */
             startedAt: string | null;

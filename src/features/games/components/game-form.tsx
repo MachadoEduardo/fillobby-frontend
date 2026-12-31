@@ -11,6 +11,10 @@ import { PLATFORMS, type Game, type Platform } from "@/lib/api-types";
 
 type GameFormProps = {
   initial?: Pick<Game, "title" | "platforms" | "maxPlayers" | "coverUrl" | "description">;
+  /** Só o que o grupo precisa para jogar; capa e descrição ficam para o catálogo. */
+  compact?: boolean;
+  /** Volta ao passo anterior. Sem ele, o botão fecha o diálogo. */
+  onBack?: () => void;
   submitting: boolean;
   submitLabel: string;
   pendingLabel: string;
@@ -23,6 +27,8 @@ type FormErrors = Partial<Record<"title" | "platforms" | "maxPlayers" | "coverUr
 
 export function GameForm({
   initial,
+  compact = false,
+  onBack,
   submitting,
   submitLabel,
   pendingLabel,
@@ -164,48 +170,52 @@ export function GameForm({
               </p>
             )}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor={`${fieldId}-cover`}>Link da capa</Label>
-            <Input
-              id={`${fieldId}-cover`}
-              type="url"
-              inputMode="url"
-              placeholder="https://..."
-              value={coverUrl}
-              aria-invalid={Boolean(errors.coverUrl)}
-              aria-describedby={errors.coverUrl ? `${fieldId}-cover-error` : undefined}
-              className="bg-background"
-              disabled={submitting}
-              onChange={(event) => updateField(() => setCoverUrl(event.target.value), "coverUrl")}
-            />
-            {errors.coverUrl && (
-              <p id={`${fieldId}-cover-error`} className="text-sm text-destructive">
-                {errors.coverUrl}
-              </p>
-            )}
-          </div>
+          {!compact && (
+            <div className="space-y-2">
+              <Label htmlFor={`${fieldId}-cover`}>Link da capa</Label>
+              <Input
+                id={`${fieldId}-cover`}
+                type="url"
+                inputMode="url"
+                placeholder="https://..."
+                value={coverUrl}
+                aria-invalid={Boolean(errors.coverUrl)}
+                aria-describedby={errors.coverUrl ? `${fieldId}-cover-error` : undefined}
+                className="bg-background"
+                disabled={submitting}
+                onChange={(event) => updateField(() => setCoverUrl(event.target.value), "coverUrl")}
+              />
+              {errors.coverUrl && (
+                <p id={`${fieldId}-cover-error`} className="text-sm text-destructive">
+                  {errors.coverUrl}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-4">
-            <Label htmlFor={`${fieldId}-description`}>Descrição</Label>
-            <span className="text-xs text-muted-foreground">
-              Opcional · {description.length}/1000
-            </span>
+        {!compact && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor={`${fieldId}-description`}>Descrição</Label>
+              <span className="text-xs text-muted-foreground">
+                Opcional · {description.length}/1000
+              </span>
+            </div>
+            <Textarea
+              id={`${fieldId}-description`}
+              maxLength={1000}
+              placeholder="Conte brevemente como é o jogo."
+              value={description}
+              className="min-h-24 resize-none bg-background"
+              disabled={submitting}
+              onChange={(event) => {
+                setDescription(event.target.value);
+                onChange();
+              }}
+            />
           </div>
-          <Textarea
-            id={`${fieldId}-description`}
-            maxLength={1000}
-            placeholder="Conte brevemente como é o jogo."
-            value={description}
-            className="min-h-24 resize-none bg-background"
-            disabled={submitting}
-            onChange={(event) => {
-              setDescription(event.target.value);
-              onChange();
-            }}
-          />
-        </div>
+        )}
 
         {operationError && (
           <div
@@ -219,11 +229,17 @@ export function GameForm({
       </div>
 
       <DialogFooter className="gap-2 border-t bg-muted/35 px-6 py-4 sm:space-x-0">
-        <DialogClose asChild>
-          <Button type="button" variant="ghost" disabled={submitting}>
-            Cancelar
+        {onBack ? (
+          <Button type="button" variant="ghost" disabled={submitting} onClick={onBack}>
+            Voltar
           </Button>
-        </DialogClose>
+        ) : (
+          <DialogClose asChild>
+            <Button type="button" variant="ghost" disabled={submitting}>
+              Cancelar
+            </Button>
+          </DialogClose>
+        )}
         <Button type="submit" disabled={submitting}>
           {submitting && <LoaderCircle className="animate-spin" aria-hidden />}
           {submitting ? pendingLabel : submitLabel}

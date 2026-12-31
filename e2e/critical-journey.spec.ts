@@ -59,7 +59,7 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
 
       await ownerPage.goto(groupUrl);
       await ownerPage.getByRole("button", { name: "Sugerir jogo" }).click();
-      const suggestDialog = ownerPage.getByRole("dialog", { name: "Sugerir um jogo" });
+      const suggestDialog = ownerPage.getByRole("dialog", { name: "Qual jogo você quer jogar?" });
       await suggestDialog.getByLabel("Buscar jogo por título").fill(gameName);
       await suggestDialog.getByRole("button", { name: new RegExp(gameName) }).click();
       await expect(queueItem(ownerPage, gameName)).toBeVisible();
