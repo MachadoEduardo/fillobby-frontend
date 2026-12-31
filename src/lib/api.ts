@@ -557,12 +557,3 @@ export const api = {
       ),
   },
 };
-
-export type QueueStatusLabelMap = Record<QueueStatus, string>;
-export const QUEUE_STATUS_LABEL: QueueStatusLabelMap = {
-  SUGGESTED: "Sugerido",
-  VOTING: "Em votação",
-  SELECTED: "Selecionado",
-  ARCHIVED: "Arquivado",
-  CANCELLED: "Cancelado",
-};

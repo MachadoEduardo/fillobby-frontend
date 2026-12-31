@@ -76,8 +76,8 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
 
       await memberPage.goto(groupUrl);
       const memberItem = queueItem(memberPage, gameName);
-      await memberItem.getByRole("button", { name: "Votar neste jogo" }).click();
-      await expect(memberItem.getByRole("button", { name: "Remover voto" })).toBeVisible();
+      await memberItem.getByRole("button", { name: `Votar em ${gameName}` }).click();
+      await expect(memberItem.getByRole("button", { name: /Remover voto/ })).toBeVisible();
       await memberItem.getByRole("button", { name: `Ver quem votou em ${gameName}` }).click();
       const votersDialog = memberPage.getByRole("dialog", { name: `Votos de ${gameName}` });
       await expect(votersDialog.getByText(member.name, { exact: true })).toBeVisible();

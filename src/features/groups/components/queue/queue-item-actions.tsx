@@ -8,6 +8,7 @@ import { useQueueItemActions } from "@/features/groups/hooks/use-queue-item-acti
 import { api } from "@/lib/api";
 import type { Group, QueueItem } from "@/lib/api-types";
 import { queryKeys } from "@/lib/query-keys";
+import { VoteButton } from "./vote-button";
 
 export function QueueItemActions({ group, item }: { group: Group; item: QueueItem }) {
   const actions = useQueueItemActions(group.id, item);
@@ -31,33 +32,31 @@ export function QueueItemActions({ group, item }: { group: Group; item: QueueIte
       ),
   });
   return (
-    <div className="flex flex-wrap gap-2 border-t pt-3">
+    <div className="flex flex-wrap gap-2 empty:hidden">
       {item.status === "VOTING" && (
-        <Button
-          size="sm"
-          variant={actions.hasVoted ? "outline" : "default"}
-          disabled={actions.vote.isPending || actions.removeVote.isPending}
-          onClick={() => (actions.hasVoted ? actions.removeVote.mutate() : actions.vote.mutate())}
-        >
-          {actions.hasVoted ? "Remover voto" : "Votar neste jogo"}
-        </Button>
+        <VoteButton
+          gameTitle={item.game.title}
+          voted={actions.voted}
+          pending={actions.votePending}
+          onToggle={actions.toggleVote}
+        />
       )}
-      {admin && item.status === "VOTING" && !item.votingRoundId && (
+      {admin && item.status === "VOTING" && (
         <Button size="sm" disabled={prepare.isPending} onClick={() => prepare.mutate()}>
           Preparar partida
         </Button>
       )}
-      {admin && !(item.status === "VOTING" && item.votingRoundId) && (
+      {admin && (
         <ConfirmGroupActionDialog
           trigger={
             <Button size="sm" variant="ghost">
-              Cancelar
+              Retirar
             </Button>
           }
-          title={`Cancelar ${item.game.title}?`}
+          title={`Retirar ${item.game.title}?`}
           description="A sugestão sairá da fila."
-          confirmLabel="Cancelar sugestão"
-          pendingLabel="Cancelando sugestão..."
+          confirmLabel="Retirar sugestão"
+          pendingLabel="Retirando..."
           pending={actions.cancel.isPending}
           confirmVariant="destructive"
           onConfirm={() => actions.cancel.mutateAsync()}

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Gamepad2, LoaderCircle, Plus, Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -20,7 +20,13 @@ import {
 import { api, resolveApiAssetUrl } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 
-export function SuggestGameDialog({ groupId }: { groupId: string }) {
+export function SuggestGameDialog({
+  groupId,
+  triggerVariant = "default",
+}: {
+  groupId: string;
+  triggerVariant?: ButtonProps["variant"];
+}) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [operationError, setOperationError] = useState("");
@@ -65,7 +71,7 @@ export function SuggestGameDialog({ groupId }: { groupId: string }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm">
+        <Button variant={triggerVariant} size="sm">
           <Plus /> Sugerir jogo
         </Button>
       </DialogTrigger>

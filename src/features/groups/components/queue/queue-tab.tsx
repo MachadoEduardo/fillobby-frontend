@@ -1,54 +1,100 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, Gamepad2, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataRefreshStatus } from "@/components/data-refresh-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
-import { QueueItemCard } from "@/features/groups/components/queue/queue-item-card";
 import { SuggestGameDialog } from "@/features/groups/components/queue/suggest-game-dialog";
-import { VotingRoundsPanel } from "@/features/groups/components/queue/voting-rounds-panel";
 import { api } from "@/lib/api";
 import type { Group } from "@/lib/api-types";
 import { GROUP_LIVE_REFRESH_MS } from "@/lib/query-config";
 import { queryKeys } from "@/lib/query-keys";
+import { OpenVoting } from "./open-voting";
+import { splitQueue } from "./queue-voting";
+import { SuggestionItem } from "./suggestion-item";
+import { FinishedRounds, StartRoundDialog } from "./voting-rounds";
 
 export function QueueTab({ group }: { group: Group }) {
   const queueQuery = useQuery({
     queryKey: queryKeys.queue.list(group.id),
-    queryFn: () => api.queue.list(group.id, { limit: 50, sort: "votes_desc" }),
+    queryFn: () => api.queue.list(group.id, { limit: 100, sort: "votes_desc" }),
     refetchInterval: GROUP_LIVE_REFRESH_MS,
     refetchIntervalInBackground: false,
   });
+  const roundsQuery = useQuery({
+    queryKey: queryKeys.votingRounds.list(group.id),
+    queryFn: () => api.votingRounds.list(group.id),
+    refetchInterval: GROUP_LIVE_REFRESH_MS,
+    refetchIntervalInBackground: false,
+  });
+  const queryClient = useQueryClient();
+  const isAdmin = group.role === "OWNER" || group.role === "ADMIN";
+  const openRound = roundsQuery.data?.rounds.find((round) => round.status === "OPEN");
+  const finishedRounds = roundsQuery.data?.rounds.filter((round) => round.status !== "OPEN") ?? [];
+  const { voting, suggestions } = splitQueue(queueQuery.data?.queueItems ?? [], openRound);
+  const isVotingOpen = voting.length > 0;
+  const hasLegacyVoting = suggestions.some((item) => item.status === "VOTING");
+  const canStartRound =
+    isAdmin &&
+    roundsQuery.isSuccess &&
+    !openRound &&
+    !isVotingOpen &&
+    !hasLegacyVoting &&
+    suggestions.length > 0;
+
+  function refreshRound() {
+    for (const queryKey of [
+      queryKeys.votingRounds.list(group.id),
+      queryKeys.queue.list(group.id),
+      queryKeys.gameSessions.root(group.id),
+    ])
+      void queryClient.invalidateQueries({ queryKey });
+  }
 
   return (
-    <div className="space-y-5">
-      <DataRefreshStatus
-        updatedAt={queueQuery.dataUpdatedAt}
-        error={false}
-        fetching={queueQuery.isFetching}
-        onRefresh={() => void queueQuery.refetch()}
-      />
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="mt-2 text-2xl font-bold tracking-[-0.035em]">Próximos jogos</h2>
+    <div className="space-y-6">
+      {isVotingOpen && (
+        <OpenVoting group={group} items={voting} round={openRound} onRoundChange={refreshRound} />
+      )}
+      {roundsQuery.error && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+          <span>
+            {roundsQuery.data
+              ? "Não foi possível atualizar a votação; exibindo dados anteriores."
+              : "Não foi possível carregar a votação."}
+          </span>
+          <Button variant="outline" size="sm" onClick={() => void roundsQuery.refetch()}>
+            Tentar novamente
+          </Button>
+        </div>
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-60">
+          <h2 className="text-2xl font-extrabold tracking-tight">
+            {isVotingOpen ? "Fora desta votação" : "Sugestões"}
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sugira jogos e vote. Depois da escolha, organize os jogadores na aba Partidas.
+            {isVotingOpen
+              ? "Jogos sugeridos agora ficam para a próxima votação."
+              : isAdmin
+                ? "Junte alguns jogos e abra a votação para o grupo decidir."
+                : "Sugira o que você quer jogar. Quem organiza o grupo abre a votação."}
           </p>
         </div>
-        <SuggestGameDialog groupId={group.id} />
+        <div className="flex flex-wrap gap-2">
+          {canStartRound && <StartRoundDialog groupId={group.id} onChange={refreshRound} />}
+          <SuggestGameDialog
+            groupId={group.id}
+            triggerVariant={canStartRound || isVotingOpen ? "outline" : "default"}
+          />
+        </div>
       </div>
-
-      <VotingRoundsPanel
-        group={group}
-        hasSuggestions={Boolean(
-          queueQuery.data?.queueItems.some((item) => item.status === "SUGGESTED"),
-        )}
-        hasLegacyVoting={Boolean(
-          queueQuery.data?.queueItems.some(
-            (item) => item.status === "VOTING" && !item.votingRoundId,
-          ),
-        )}
-      />
+      {isAdmin && hasLegacyVoting && (
+        <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">
+          Finalize as votações antigas preparando uma partida ou retirando os jogos antes de abrir
+          uma rodada.
+        </p>
+      )}
 
       {queueQuery.isLoading && <QueueSkeleton />}
       {queueQuery.error && !queueQuery.data && (
@@ -88,11 +134,20 @@ export function QueueTab({ group }: { group: Group }) {
           </p>
         </div>
       )}
-      <div className="space-y-3">
-        {queueQuery.data?.queueItems.map((item, index) => (
-          <QueueItemCard key={item.id} item={item} group={group} position={index + 1} />
-        ))}
-      </div>
+      {suggestions.length > 0 && (
+        <ul className="space-y-2">
+          {suggestions.map((item) => (
+            <SuggestionItem key={item.id} item={item} group={group} />
+          ))}
+        </ul>
+      )}
+      <FinishedRounds rounds={finishedRounds} />
+      <DataRefreshStatus
+        updatedAt={queueQuery.dataUpdatedAt}
+        error={false}
+        fetching={queueQuery.isFetching}
+        onRefresh={() => void queueQuery.refetch()}
+      />
     </div>
   );
 }
