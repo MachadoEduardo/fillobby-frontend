@@ -71,6 +71,8 @@ export function onSessionUpdated(cb: (token: string, user: PublicUser) => void):
   return () => sessionListeners.delete(cb);
 }
 
+// Resolves to null only when the API refuses the session; any other failure rejects, so callers
+// can keep the session and try again.
 export async function refreshSession() {
   if (refreshPromise) return refreshPromise;
   const version = sessionVersion;
@@ -86,15 +88,14 @@ export async function refreshSession() {
       const response = locks
         ? await locks.request("fillobby.session.refresh", renew)
         : await renew();
-      if (!response.ok) return null;
+      if (response.status === 401 || response.status === 403) return null;
+      if (!response.ok) throw new Error(`Session renewal failed with status ${response.status}`);
       const payload = (await response.json()) as { data: { token: string; user: PublicUser } };
       if (version !== sessionVersion) return null;
       setStoredToken(payload.data.token);
       setStoredUser(payload.data.user);
       sessionListeners.forEach((listener) => listener(payload.data.token, payload.data.user));
       return payload.data;
-    } catch {
-      return null;
     } finally {
       refreshPromise = null;
     }

@@ -136,6 +136,35 @@ describe("API client", () => {
     unsubscribe();
   });
 
+  it.each([429, 500, 502])("keeps the session when renewal fails with %i", async (status) => {
+    setStoredToken("expired-token");
+    setStoredUser(user);
+    const expired = vi.fn();
+    const unsubscribe = onUnauthorized(expired);
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response("{}", { status: 401 }))
+        .mockResolvedValueOnce(new Response("{}", { status })),
+    );
+
+    await expect(api.auth.me()).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+
+    expect(expired).not.toHaveBeenCalled();
+    expect(getStoredToken()).toBe("expired-token");
+    expect(getStoredUser()).toEqual(user);
+    unsubscribe();
+  });
+
+  it("tells a refused renewal apart from an unavailable server", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })));
+    await expect(refreshSession()).resolves.toBeNull();
+
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    await expect(refreshSession()).rejects.toThrow();
+  });
+
   it("sends credentials for login and returns the API data", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ data: { token: "token-123", user } }), {
