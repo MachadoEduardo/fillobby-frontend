@@ -853,7 +853,9 @@ export interface paths {
         /**
          * Consultar histórico do grupo
          * @description Retorna somente itens `COMPLETED`, em ordem decrescente de conclusão.
-         *     O intervalo de datas é inclusivo em UTC. Itens históricos são somente
+         *     O intervalo é inclusivo. Uma data (`YYYY-MM-DD`) vale o dia em UTC; para
+         *     filtrar pelo dia local, envie o início e o fim do dia como instantes
+         *     ISO 8601 com fuso. Itens históricos são somente
          *     leitura e permanecem disponíveis quando o jogo é inativado.
          */
         get: operations["listGroupHistory"];
@@ -3433,9 +3435,9 @@ export interface operations {
     listGroupHistory: {
         parameters: {
             query?: {
-                /** @description Data inicial inclusiva em UTC. */
+                /** @description Início inclusivo, como data em UTC ou instante. */
                 from?: string;
-                /** @description Data final inclusiva em UTC e igual ou posterior a `from`. */
+                /** @description Fim inclusivo, como data em UTC ou instante, igual ou posterior a `from`. */
                 to?: string;
                 gameId?: components["schemas"]["ObjectId"];
                 participantId?: components["schemas"]["ObjectId"];

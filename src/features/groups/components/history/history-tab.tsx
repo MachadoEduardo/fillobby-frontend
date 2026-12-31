@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HistoryParticipants } from "@/features/groups/components/people-roster";
+import { localDayRange } from "@/features/groups/components/history/history-date-range";
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
 import type { GroupSearch } from "@/features/groups/group-detail-page";
 import { api, resolveApiAssetUrl } from "@/lib/api";
@@ -55,8 +56,7 @@ export function HistoryTab({
     }),
     queryFn: () =>
       api.history.list(group.id, {
-        from: from || undefined,
-        to: to || undefined,
+        ...localDayRange(from, to),
         gameId: gameId || undefined,
         participantId: participantId || undefined,
         page,
