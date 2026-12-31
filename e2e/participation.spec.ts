@@ -78,7 +78,6 @@ test("permite inscrição e saída voluntária antes da partida", async ({ brows
     await loginViaUi(memberPage, member);
     await ownerPage.goto(`/groups/${group.id}?tab=sessions`);
     const ownerCard = ownerPage.getByRole("article", { name: `Partida: ${gameTitle}` });
-    await ownerCard.getByRole("button", { name: "Permitir inscrições" }).click();
     await expect(ownerCard.getByRole("button", { name: "Fechar inscrições" })).toBeVisible();
 
     await memberPage.goto(`/groups/${group.id}?tab=sessions`);
@@ -89,7 +88,7 @@ test("permite inscrição e saída voluntária antes da partida", async ({ brows
     await expect(memberCard.getByRole("button", { name: "Não estou pronto" })).toBeVisible();
     await memberCard.getByRole("button", { name: "Sair da partida" }).click();
     await expect(memberCard.getByRole("button", { name: "Quero jogar" })).toBeVisible();
-    await expect(memberCard.getByText("0/2 jogadores")).toBeVisible();
+    await expect(memberCard.getByText("0 de 2 jogadores")).toBeVisible();
 
     await ownerPage.reload();
     await ownerCard.getByRole("button", { name: "Fechar inscrições" }).click();

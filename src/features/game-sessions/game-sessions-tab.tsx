@@ -39,7 +39,7 @@ export function GameSessionsTab({
       <div>
         <h2 className="text-lg font-semibold">Partidas</h2>
         <p className="text-sm text-muted-foreground">
-          Organize os jogadores e acompanhe as partidas em andamento.
+          Entre, confirme e veja quem falta para começar.
         </p>
       </div>
       {query.isLoading && <p role="status">Carregando partidas...</p>}

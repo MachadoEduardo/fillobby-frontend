@@ -1,21 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  CheckCircle2,
-  ChevronDown,
-  Clock3,
-  Search,
-  ThumbsUp,
-  UserRound,
-  Users,
-} from "lucide-react";
+import { CheckCircle2, ChevronDown, Search, ThumbsUp, Users } from "lucide-react";
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
-import { api, resolveApiAssetUrl } from "@/lib/api";
+import { api } from "@/lib/api";
 import type { UserSummary } from "@/lib/api-types";
 import { GROUP_LIVE_REFRESH_MS } from "@/lib/query-config";
 import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/person-avatar";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -30,7 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 
 /** Estados de participação exibidos exclusivamente nos fluxos de grupos. */
-type PersonState = "ready" | "waiting" | "voted" | "played";
+type PersonState = "voted" | "played";
 
 interface RosterPerson {
   user: UserSummary;
@@ -52,16 +44,6 @@ const STATE_CONTENT: Record<
   PersonState,
   { label: string; icon: typeof CheckCircle2; className: string }
 > = {
-  ready: {
-    label: "Pronto",
-    icon: CheckCircle2,
-    className: "text-status-ready",
-  },
-  waiting: {
-    label: "Aguardando",
-    icon: Clock3,
-    className: "text-muted-foreground",
-  },
   voted: {
     label: "Votou",
     icon: ThumbsUp,
@@ -74,17 +56,6 @@ const STATE_CONTENT: Record<
   },
 };
 
-function PersonAvatar({ user, className }: { user: UserSummary; className?: string }) {
-  return (
-    <Avatar className={cn("h-8 w-8", className)}>
-      <AvatarImage src={resolveApiAssetUrl(user.avatarUrl)} alt={user.name} />
-      <AvatarFallback>
-        <UserRound className="h-4 w-4 text-muted-foreground" />
-      </AvatarFallback>
-    </Avatar>
-  );
-}
-
 function AvatarStack({ people }: { people: RosterPerson[] }) {
   const visible = people.slice(0, 5);
   const remaining = people.length - visible.length;
@@ -94,11 +65,7 @@ function AvatarStack({ people }: { people: RosterPerson[] }) {
   return (
     <div className="flex shrink-0 items-center" aria-label="Pessoas na lista">
       {visible.map(({ user }, index) => (
-        <PersonAvatar
-          key={user.id}
-          user={user}
-          className={cn("h-7 w-7 border-2 border-background", index > 0 && "-ml-2")}
-        />
+        <PersonAvatar key={user.id} person={user} className={cn("h-8 w-8", index > 0 && "-ml-2")} />
       ))}
       {remaining > 0 && (
         <span className="-ml-2 flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-background bg-muted px-1.5 text-[11px] text-muted-foreground">
@@ -145,7 +112,7 @@ function RosterRows({
 
         return (
           <div key={user.id} className="flex items-center gap-3 px-3 py-2.5">
-            <PersonAvatar user={user} />
+            <PersonAvatar person={user} className="h-9 w-9" />
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{user.name}</span>
             <span className={cn("flex shrink-0 items-center gap-1.5 text-xs", content.className)}>
               <StateIcon className="h-3.5 w-3.5" />
@@ -176,9 +143,9 @@ function PeopleRoster({
 
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <div className="overflow-hidden rounded-lg border border-brand/10 bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         <CollapsibleTrigger className="flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-muted/35">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/7 text-brand">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
             <Users className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1">
@@ -203,7 +170,7 @@ function PeopleRoster({
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Buscar pessoa..."
                   aria-label={`Buscar em ${title.toLocaleLowerCase("pt-BR")}`}
-                  className="h-8 pl-8 text-sm"
+                  className="pl-8 text-sm"
                 />
               </div>
             </div>
@@ -217,32 +184,6 @@ function PeopleRoster({
         </CollapsibleContent>
       </div>
     </Collapsible>
-  );
-}
-
-export function QueueParticipants({
-  participants,
-  readyUserIds,
-}: {
-  participants: UserSummary[];
-  readyUserIds: string[];
-}) {
-  const [open, setOpen] = useState(false);
-  const readyIds = new Set(readyUserIds);
-  const people = participants.map<RosterPerson>((user) => ({
-    user,
-    state: readyIds.has(user.id) ? "ready" : "waiting",
-  }));
-
-  return (
-    <PeopleRoster
-      title="Participantes"
-      summary={`${readyUserIds.length} de ${participants.length} prontos`}
-      people={people}
-      open={open}
-      onOpenChange={setOpen}
-      emptyMessage="Nenhum participante selecionado."
-    />
   );
 }
 
@@ -301,7 +242,7 @@ export function VotersDialog({
         <button
           type="button"
           aria-label={`Ver quem votou em ${gameTitle}: ${voteCount} ${voteCount === 1 ? "voto" : "votos"}`}
-          className="flex cursor-pointer items-center gap-2 rounded-lg bg-muted/55 px-3 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-muted/55 px-3 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ThumbsUp className="h-4 w-4 text-status-voting" />
           <span className="mono-data text-sm font-semibold">{voteCount}</span>
