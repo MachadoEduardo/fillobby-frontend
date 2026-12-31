@@ -14,12 +14,19 @@ export const Route = createFileRoute("/_authenticated/groups/$groupId")({
         ? search.participantId
         : undefined,
     page: validPage(search.page),
+    sessionPage: validPage(search.sessionPage),
   }),
   component: GroupDetailRoute,
 });
 
-function isGroupTab(value: unknown): value is "queue" | "members" | "history" | "settings" {
-  return value === "queue" || value === "members" || value === "history" || value === "settings";
+function isGroupTab(value: unknown): value is NonNullable<GroupSearch["tab"]> {
+  return (
+    value === "queue" ||
+    value === "sessions" ||
+    value === "members" ||
+    value === "history" ||
+    value === "settings"
+  );
 }
 
 function isDate(value: unknown): value is string {

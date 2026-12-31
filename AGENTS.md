@@ -13,3 +13,11 @@
 
 - At the end of every significant change, include a suggested commit message in the final response.
 - Follow the Conventional Commits format (`type(scope): description`), use an imperative description in Brazilian Portuguese, and choose the narrowest scope that accurately represents the change. Keep only `type` and technical `scope` identifiers in English; for example, `fix(auth): corrija a validação do login`.
+
+## Fila, partidas e histórico
+
+- A aba Fila contém sugestões e votos; a aba Partidas controla inscrições, participantes, prontidão e execução por `api.gameSessions`. Mantenha os componentes de partidas em `src/features/game-sessions/`.
+- Após fechar uma rodada, navegue para Partidas apenas para quem realizou a ação. Polling não deve mudar a aba de outros usuários.
+- Preserve aba e paginação de partidas (`sessionPage`) na URL. Monte e atualize por polling apenas a seção ativa; reutilize o feedback de atualização existente.
+- Use os snapshots retornados pela partida e pelo histórico, não recomponha dados a partir do catálogo atual. Não implemente agenda ou RSVP sem solicitação explícita.
+- O contrato `3.0.0` exige atualizar backend e frontend juntos. A CI manual aceita `companion_ref` para testar uma branch correspondente sem alterar referências fixas a cada incremento.

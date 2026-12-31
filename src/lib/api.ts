@@ -397,56 +397,88 @@ export const api = {
           params: { path: { groupId, itemId } },
         }),
       ),
-    transition: (groupId: string, itemId: string, status: "VOTING" | "PLAYING" | "COMPLETED") =>
+  },
+
+  gameSessions: {
+    list: (groupId: string, page = 1) =>
       unwrap(
-        client.PATCH("/api/v1/groups/{groupId}/queue/{itemId}/status", {
-          params: { path: { groupId, itemId } },
-          body: { status },
+        client.GET("/api/v1/groups/{groupId}/game-sessions", {
+          params: { path: { groupId }, query: { page, limit: 20 } },
         }),
       ),
-    setParticipants: (groupId: string, itemId: string, participantIds: string[]) =>
+    create: (groupId: string, queueItemId: string) =>
       unwrap(
-        client.PUT("/api/v1/groups/{groupId}/queue/{itemId}/participants", {
-          params: { path: { groupId, itemId } },
+        client.POST("/api/v1/groups/{groupId}/game-sessions", {
+          params: { path: { groupId } },
+          body: { queueItemId },
+        }),
+      ),
+    start: (groupId: string, sessionId: string) =>
+      unwrap(
+        client.POST("/api/v1/groups/{groupId}/game-sessions/{sessionId}/start", {
+          params: { path: { groupId, sessionId } },
+        }),
+      ),
+    complete: (groupId: string, sessionId: string) =>
+      unwrap(
+        client.POST("/api/v1/groups/{groupId}/game-sessions/{sessionId}/complete", {
+          params: { path: { groupId, sessionId } },
+        }),
+      ),
+    cancel: (groupId: string, sessionId: string) =>
+      unwrap(
+        client.POST("/api/v1/groups/{groupId}/game-sessions/{sessionId}/cancel", {
+          params: { path: { groupId, sessionId } },
+        }),
+      ),
+    setParticipants: (groupId: string, sessionId: string, participantIds: string[]) =>
+      unwrap(
+        client.PUT("/api/v1/groups/{groupId}/game-sessions/{sessionId}/participants", {
+          params: { path: { groupId, sessionId } },
           body: { participantIds },
         }),
       ),
-    adjustParticipants: (groupId: string, itemId: string, addIds: string[], removeIds: string[]) =>
+    adjustParticipants: (
+      groupId: string,
+      sessionId: string,
+      addIds: string[],
+      removeIds: string[],
+    ) =>
       unwrap(
-        client.PATCH("/api/v1/groups/{groupId}/queue/{itemId}/participants", {
-          params: { path: { groupId, itemId } },
+        client.PATCH("/api/v1/groups/{groupId}/game-sessions/{sessionId}/participants", {
+          params: { path: { groupId, sessionId } },
           body: { addIds, removeIds },
         }),
       ),
-    setSelfEnrollment: (groupId: string, itemId: string, enabled: boolean) =>
+    setSelfEnrollment: (groupId: string, sessionId: string, enabled: boolean) =>
       unwrap(
-        client.PATCH("/api/v1/groups/{groupId}/queue/{itemId}/self-enrollment", {
-          params: { path: { groupId, itemId } },
+        client.PATCH("/api/v1/groups/{groupId}/game-sessions/{sessionId}/self-enrollment", {
+          params: { path: { groupId, sessionId } },
           body: { enabled },
         }),
       ),
-    joinParticipants: (groupId: string, itemId: string) =>
+    joinParticipants: (groupId: string, sessionId: string) =>
       unwrap(
-        client.POST("/api/v1/groups/{groupId}/queue/{itemId}/participants/me", {
-          params: { path: { groupId, itemId } },
+        client.POST("/api/v1/groups/{groupId}/game-sessions/{sessionId}/participants/me", {
+          params: { path: { groupId, sessionId } },
         }),
       ),
-    leaveParticipants: (groupId: string, itemId: string) =>
+    leaveParticipants: (groupId: string, sessionId: string) =>
       unwrap(
-        client.DELETE("/api/v1/groups/{groupId}/queue/{itemId}/participants/me", {
-          params: { path: { groupId, itemId } },
+        client.DELETE("/api/v1/groups/{groupId}/game-sessions/{sessionId}/participants/me", {
+          params: { path: { groupId, sessionId } },
         }),
       ),
-    markReady: (groupId: string, itemId: string) =>
+    markReady: (groupId: string, sessionId: string) =>
       unwrap(
-        client.POST("/api/v1/groups/{groupId}/queue/{itemId}/ready", {
-          params: { path: { groupId, itemId } },
+        client.POST("/api/v1/groups/{groupId}/game-sessions/{sessionId}/ready", {
+          params: { path: { groupId, sessionId } },
         }),
       ),
-    unmarkReady: (groupId: string, itemId: string) =>
+    unmarkReady: (groupId: string, sessionId: string) =>
       unwrap(
-        client.DELETE("/api/v1/groups/{groupId}/queue/{itemId}/ready", {
-          params: { path: { groupId, itemId } },
+        client.DELETE("/api/v1/groups/{groupId}/game-sessions/{sessionId}/ready", {
+          params: { path: { groupId, sessionId } },
         }),
       ),
   },
@@ -528,9 +560,7 @@ export type QueueStatusLabelMap = Record<QueueStatus, string>;
 export const QUEUE_STATUS_LABEL: QueueStatusLabelMap = {
   SUGGESTED: "Sugerido",
   VOTING: "Em votação",
-  WAITING_PLAYERS: "Aguardando jogadores",
-  READY: "Pronto",
-  PLAYING: "Em partida",
-  COMPLETED: "Concluído",
+  SELECTED: "Selecionado",
+  ARCHIVED: "Arquivado",
   CANCELLED: "Cancelado",
 };

@@ -1,4 +1,8 @@
 export const queryKeys = {
+  gameSessions: {
+    root: (groupId: string) => ["game-sessions", groupId] as const,
+    list: (groupId: string, page: number) => ["game-sessions", groupId, page] as const,
+  },
   groups: {
     all: () => ["groups"] as const,
   },

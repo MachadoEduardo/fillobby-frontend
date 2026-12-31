@@ -1,156 +1,68 @@
-import { Check, Play, ThumbsDown, ThumbsUp, Trash2, Users, X } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmGroupActionDialog } from "@/features/groups/components/confirm-group-action-dialog";
-import type { Group, QueueItem } from "@/lib/api-types";
+import { getGroupActionErrorMessage } from "@/features/groups/group-errors";
 import { useQueueItemActions } from "@/features/groups/hooks/use-queue-item-actions";
+import { api } from "@/lib/api";
+import type { Group, QueueItem } from "@/lib/api-types";
+import { queryKeys } from "@/lib/query-keys";
 
-type QueueItemActionsProps = {
-  group: Group;
-  item: QueueItem;
-  isReady: boolean;
-  isParticipant: boolean;
-  canVote: boolean;
-  canReady: boolean;
-  canSelectParticipants: boolean;
-  onSelectParticipants: () => void;
-};
-
-export function QueueItemActions({
-  group,
-  item,
-  isReady,
-  isParticipant,
-  canVote,
-  canReady,
-  canSelectParticipants,
-  onSelectParticipants,
-}: QueueItemActionsProps) {
-  const isAdmin = group.role === "OWNER" || group.role === "ADMIN";
+export function QueueItemActions({ group, item }: { group: Group; item: QueueItem }) {
   const actions = useQueueItemActions(group.id, item);
-  const acceptingParticipants = item.status === "WAITING_PLAYERS" || item.status === "READY";
-  const capacityReached =
-    item.game.maxPlayers !== null && item.participantIds.length >= item.game.maxPlayers;
-
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const admin = group.role === "OWNER" || group.role === "ADMIN";
+  const prepare = useMutation({
+    mutationFn: () => api.gameSessions.create(group.id, item.id),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.queue.list(group.id) });
+      void client.invalidateQueries({ queryKey: queryKeys.gameSessions.root(group.id) });
+      void navigate({
+        to: "/groups/$groupId",
+        params: { groupId: group.id },
+        search: { tab: "sessions" },
+      });
+    },
+    onError: (error) =>
+      toast.error(
+        getGroupActionErrorMessage(error, "Não foi possível preparar a partida. Tente novamente."),
+      ),
+  });
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-2 border-t pt-4">
-      {acceptingParticipants && !isParticipant && item.selfEnrollmentEnabled && (
+    <div className="flex flex-wrap gap-2 border-t pt-3">
+      {item.status === "VOTING" && (
         <Button
           size="sm"
-          disabled={capacityReached || actions.joinParticipants.isPending}
-          onClick={() => actions.joinParticipants.mutate()}
+          variant={actions.hasVoted ? "outline" : "default"}
+          disabled={actions.vote.isPending || actions.removeVote.isPending}
+          onClick={() => (actions.hasVoted ? actions.removeVote.mutate() : actions.vote.mutate())}
         >
-          {capacityReached ? "Sem vagas" : "Quero jogar"}
+          {actions.hasVoted ? "Remover voto" : "Votar neste jogo"}
         </Button>
       )}
-      {acceptingParticipants && isParticipant && (
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={actions.leaveParticipants.isPending}
-          onClick={() => actions.leaveParticipants.mutate()}
-        >
-          Sair da partida
+      {admin && item.status === "VOTING" && !item.votingRoundId && (
+        <Button size="sm" disabled={prepare.isPending} onClick={() => prepare.mutate()}>
+          Preparar partida
         </Button>
       )}
-      {canVote &&
-        (actions.hasVoted ? (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={actions.removeVote.isPending}
-            onClick={() => actions.removeVote.mutate()}
-          >
-            <ThumbsDown className="mr-1 h-3 w-3" /> Remover voto
-          </Button>
-        ) : (
-          <Button
-            size="sm"
-            className="bg-signal text-signal-foreground hover:bg-signal/90"
-            disabled={actions.vote.isPending}
-            onClick={() => actions.vote.mutate()}
-          >
-            <ThumbsUp className="mr-1 h-3 w-3" /> Votar neste jogo
-          </Button>
-        ))}
-
-      {canReady &&
-        (isReady ? (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={actions.unmarkReady.isPending}
-            onClick={() => actions.unmarkReady.mutate()}
-          >
-            <X className="mr-1 h-3 w-3" /> Não estou pronto
-          </Button>
-        ) : (
-          <Button
-            size="sm"
-            className="bg-status-ready text-white hover:bg-status-ready/90"
-            disabled={actions.markReady.isPending}
-            onClick={() => actions.markReady.mutate()}
-          >
-            <Check className="mr-1 h-3 w-3" /> Estou pronto
-          </Button>
-        ))}
-
-      {canSelectParticipants && (
-        <Button size="sm" variant="outline" onClick={onSelectParticipants}>
-          <Users className="mr-1 h-3 w-3" /> Selecionar participantes
-        </Button>
+      {admin && !(item.status === "VOTING" && item.votingRoundId) && (
+        <ConfirmGroupActionDialog
+          trigger={
+            <Button size="sm" variant="ghost">
+              Cancelar
+            </Button>
+          }
+          title={`Cancelar ${item.game.title}?`}
+          description="A sugestão sairá da fila."
+          confirmLabel="Cancelar sugestão"
+          pendingLabel="Cancelando sugestão..."
+          pending={actions.cancel.isPending}
+          confirmVariant="destructive"
+          onConfirm={() => actions.cancel.mutateAsync()}
+        />
       )}
-
-      {isAdmin && acceptingParticipants && (
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={actions.setSelfEnrollment.isPending}
-          onClick={() => actions.setSelfEnrollment.mutate(!item.selfEnrollmentEnabled)}
-        >
-          {item.selfEnrollmentEnabled ? "Fechar inscrições" : "Permitir inscrições"}
-        </Button>
-      )}
-
-      {isAdmin && item.status === "READY" && (
-        <Button
-          size="sm"
-          className="bg-signal text-signal-foreground hover:bg-signal/90"
-          disabled={actions.transition.isPending}
-          onClick={() => actions.transition.mutate("PLAYING")}
-        >
-          <Play className="mr-1 h-3 w-3" /> Iniciar partida
-        </Button>
-      )}
-      {isAdmin && item.status === "PLAYING" && (
-        <Button
-          size="sm"
-          disabled={actions.transition.isPending}
-          onClick={() => actions.transition.mutate("COMPLETED")}
-        >
-          <Check className="mr-1 h-3 w-3" /> Concluir partida
-        </Button>
-      )}
-      {isAdmin &&
-        item.status !== "COMPLETED" &&
-        item.status !== "CANCELLED" &&
-        !(item.status === "VOTING" && item.votingRoundId) && (
-          <div className="sm:ml-auto">
-            <ConfirmGroupActionDialog
-              trigger={
-                <Button size="sm" variant="ghost">
-                  <Trash2 /> Cancelar
-                </Button>
-              }
-              title={`Cancelar ${item.game.title}?`}
-              description="O jogo sairá da decisão em andamento e não poderá receber novos votos ou participantes."
-              confirmLabel="Cancelar sugestão"
-              pendingLabel="Cancelando sugestão..."
-              pending={actions.cancel.isPending}
-              confirmVariant="destructive"
-              onConfirm={() => actions.cancel.mutateAsync()}
-            />
-          </div>
-        )}
     </div>
   );
 }

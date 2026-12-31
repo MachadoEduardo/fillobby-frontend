@@ -45,7 +45,7 @@ describe("queue API", () => {
     expect(await sent.clone().json()).toEqual({ gameId: "game-1" });
   });
 
-  it("transitions a queue item to playing", async () => {
+  it("starts a game session without sending server-controlled fields", async () => {
     const item = { id: "queue-1", status: "PLAYING" };
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ data: item }), {
@@ -55,10 +55,10 @@ describe("queue API", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(api.queue.transition("group-1", "queue-1", "PLAYING")).resolves.toEqual(item);
+    await expect(api.gameSessions.start("group-1", "queue-1")).resolves.toEqual(item);
     const sent = fetchMock.mock.calls[0][0] as Request;
-    expect(sent.url).toContain("/api/v1/groups/group-1/queue/queue-1/status");
-    expect(sent.method).toBe("PATCH");
-    expect(await sent.clone().json()).toEqual({ status: "PLAYING" });
+    expect(sent.url).toContain("/api/v1/groups/group-1/game-sessions/queue-1/start");
+    expect(sent.method).toBe("POST");
+    expect(await sent.clone().text()).toBe("");
   });
 });

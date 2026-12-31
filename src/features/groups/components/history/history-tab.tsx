@@ -18,7 +18,7 @@ import { HistoryParticipants } from "@/features/groups/components/people-roster"
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
 import type { GroupSearch } from "@/features/groups/group-detail-page";
 import { api, resolveApiAssetUrl } from "@/lib/api";
-import type { Group, QueueItem } from "@/lib/api-types";
+import type { Group, GameSession } from "@/lib/api-types";
 import { GROUP_LIVE_REFRESH_MS } from "@/lib/query-config";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -295,7 +295,7 @@ export function HistoryTab({
   );
 }
 
-function HistoryItem({ item }: { item: QueueItem }) {
+function HistoryItem({ item }: { item: GameSession }) {
   const coverUrl = resolveApiAssetUrl(item.game.coverUrl);
 
   return (
@@ -321,7 +321,10 @@ function HistoryItem({ item }: { item: QueueItem }) {
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">{item.game.title}</div>
             <div className="text-xs text-muted-foreground">
-              {formatCompletionDate(item.completedAt)}
+              {formatCompletionDate(item.endedAt)}
+              {item.durationSeconds !== null && (
+                <span> · {Math.floor(item.durationSeconds / 60)} min de partida</span>
+              )}
             </div>
           </div>
           <Badge variant="outline">
@@ -382,9 +385,9 @@ function HistorySkeleton() {
   );
 }
 
-function formatCompletionDate(completedAt: string | null | undefined) {
-  if (!completedAt) return "Data de conclusão não disponível";
-  const date = new Date(completedAt);
+function formatCompletionDate(endedAt: string | null | undefined) {
+  if (!endedAt) return "Data de conclusão não disponível";
+  const date = new Date(endedAt);
   if (Number.isNaN(date.getTime())) return "Data de conclusão não disponível";
 
   return `Concluído em ${new Intl.DateTimeFormat("pt-BR", {

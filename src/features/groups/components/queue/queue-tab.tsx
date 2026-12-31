@@ -32,7 +32,7 @@ export function QueueTab({ group }: { group: Group }) {
         <div>
           <h2 className="mt-2 text-2xl font-bold tracking-[-0.035em]">Próximos jogos</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Vote, reúna os participantes e leve a escolha até a partida.
+            Sugira jogos e vote. Depois da escolha, organize os jogadores na aba Partidas.
           </p>
         </div>
         <SuggestGameDialog groupId={group.id} />

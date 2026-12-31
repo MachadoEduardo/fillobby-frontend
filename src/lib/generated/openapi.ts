@@ -653,7 +653,7 @@ export interface paths {
         put?: never;
         /**
          * Encerrar rodada e registrar vencedor
-         * @description O maior placar vence; empate exige escolher um dos líderes. Sem votos, cancele a rodada.
+         * @description O maior placar vence; empate exige escolher um dos líderes. Sem votos, cancele a rodada. O fechamento cria uma única partida e retorna gameSessionId na mesma transação.
          */
         post: operations["closeVotingRound"];
         delete?: never;
@@ -726,152 +726,6 @@ export interface paths {
          *     Itens `COMPLETED` e `CANCELLED` são imutáveis.
          */
         delete: operations["cancelQueueItem"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/groups/{groupId}/queue/{itemId}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Alterar estado do item
-         * @description Exige `OWNER` ou `ADMIN`. As únicas transições públicas manuais são:
-         *
-         *     - `SUGGESTED` para `VOTING`;
-         *     - `READY` para `PLAYING`;
-         *     - `PLAYING` para `COMPLETED`.
-         *
-         *     A seleção de participantes controla `WAITING_PLAYERS`, e a prontidão
-         *     controla automaticamente a promoção para `READY`.
-         */
-        patch: operations["transitionQueueItem"];
-        trace?: never;
-    };
-    "/api/v1/groups/{groupId}/queue/{itemId}/participants": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Definir participantes
-         * @description Exige `OWNER` ou `ADMIN` e item em `VOTING` ou `WAITING_PLAYERS`.
-         *     Em itens com autoinscrição ativa, use PATCH para evitar sobrescrever
-         *     entradas e saídas simultâneas.
-         *     Todos os IDs devem representar membros ativos, sem duplicatas, e a
-         *     quantidade deve respeitar `game.maxPlayers`.
-         *
-         *     Ao selecionar durante `VOTING`, a prontidão anterior é esvaziada. Em
-         *     `WAITING_PLAYERS`, preserva-se a prontidão dos usuários que continuam
-         *     participantes. A resposta será `READY` se todos já estiverem prontos;
-         *     caso contrário, será `WAITING_PLAYERS`.
-         */
-        put: operations["selectQueueParticipants"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Adicionar ou remover participantes sem substituir a lista inteira
-         * @description Exige OWNER ou ADMIN e item em WAITING_PLAYERS ou READY. Preserva alterações simultâneas de outros membros.
-         */
-        patch: operations["adjustQueueParticipants"];
-        trace?: never;
-    };
-    "/api/v1/groups/{groupId}/queue/{itemId}/participants/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Inscrever-se no jogo
-         * @description Requer membro ativo, autoinscrição ligada, item em WAITING_PLAYERS ou READY e vaga quando houver limite. Não marca prontidão.
-         */
-        post: operations["joinQueueParticipants"];
-        /**
-         * Sair voluntariamente antes da partida
-         * @description Disponível para membros ativos em WAITING_PLAYERS ou READY, mesmo com autoinscrição desligada. Remove a própria prontidão.
-         */
-        delete: operations["leaveQueueParticipants"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/groups/{groupId}/queue/{itemId}/self-enrollment": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Habilitar ou desabilitar autoinscrição do jogo
-         * @description Exige OWNER ou ADMIN e item em WAITING_PLAYERS ou READY. Desligar não remove participantes.
-         */
-        patch: operations["setQueueSelfEnrollment"];
-        trace?: never;
-    };
-    "/api/v1/groups/{groupId}/queue/{itemId}/ready": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Marcar própria prontidão
-         * @description Operação idempotente, disponível somente para participante do item em
-         *     `WAITING_PLAYERS` ou `READY`. Quando todos os participantes estiverem
-         *     prontos, o backend promove o item para `READY`.
-         */
-        post: operations["markQueueItemReady"];
-        /**
-         * Retirar própria prontidão
-         * @description Operação idempotente, disponível somente para participante do item em
-         *     `WAITING_PLAYERS` ou `READY`. O item volta para `WAITING_PLAYERS`.
-         */
-        delete: operations["unmarkQueueItemReady"];
         options?: never;
         head?: never;
         patch?: never;
@@ -952,6 +806,225 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{groupId}/game-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Listar partidas do grupo
+         * @description Por padrão lista partidas DRAFT, READY e PLAYING. Paginação de 20 registros.
+         */
+        get: operations["listGameSessions"];
+        put?: never;
+        /**
+         * Preparar partida de uma votação legada
+         * @description Exige OWNER ou ADMIN e uma sugestão em VOTING sem rodada. Rodadas novas criam a partida automaticamente no fechamento.
+         */
+        post: operations["createLegacyGameSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/game-sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        /** Consultar partida */
+        get: operations["getGameSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/game-sessions/{sessionId}/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Definir participantes
+         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         */
+        put: operations["selectGameSessionParticipants"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Adicionar ou remover participantes sem substituir a lista inteira
+         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         */
+        patch: operations["adjustGameSessionParticipants"];
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/game-sessions/{sessionId}/participants/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inscrever-se no jogo
+         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         */
+        post: operations["joinGameSessionParticipants"];
+        /**
+         * Sair voluntariamente antes da partida
+         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         */
+        delete: operations["leaveGameSessionParticipants"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/game-sessions/{sessionId}/self-enrollment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Habilitar ou desabilitar autoinscrição do jogo
+         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         */
+        patch: operations["setGameSessionSelfEnrollment"];
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/game-sessions/{sessionId}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marcar própria prontidão
+         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         */
+        post: operations["markGameSessionItemReady"];
+        /**
+         * Retirar própria prontidão
+         * @description Participação e prontidão podem mudar apenas em DRAFT ou READY. Respeita membros ativos e a capacidade registrada na escolha do jogo. Após iniciar, participantes são imutáveis.
+         */
+        delete: operations["unmarkGameSessionItemReady"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/game-sessions/{sessionId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Iniciar partida pronta
+         * @description Exige OWNER ou ADMIN. Datas e autor são controlados pelo servidor. Encerramento arquiva a sugestão de origem atomicamente.
+         */
+        post: operations["startGameSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/game-sessions/{sessionId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Concluir partida em andamento
+         * @description Exige OWNER ou ADMIN. Datas e autor são controlados pelo servidor. Encerramento arquiva a sugestão de origem atomicamente.
+         */
+        post: operations["completeGameSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/game-sessions/{sessionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar partida ativa
+         * @description Exige OWNER ou ADMIN. Datas e autor são controlados pelo servidor. Encerramento arquiva a sugestão de origem atomicamente.
+         */
+        post: operations["cancelGameSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -965,9 +1038,9 @@ export interface components {
         /** @enum {string} */
         MemberStatus: "ACTIVE" | "REMOVED" | "INACTIVE";
         /** @enum {string} */
-        QueueStatus: "SUGGESTED" | "VOTING" | "WAITING_PLAYERS" | "READY" | "PLAYING" | "COMPLETED" | "CANCELLED";
+        QueueStatus: "SUGGESTED" | "VOTING" | "SELECTED" | "ARCHIVED" | "CANCELLED";
         /** @enum {string} */
-        ActiveQueueStatus: "SUGGESTED" | "VOTING" | "WAITING_PLAYERS" | "READY" | "PLAYING";
+        ActiveQueueStatus: "SUGGESTED" | "VOTING" | "SELECTED";
         /**
          * @default votes_desc
          * @enum {string}
@@ -1097,6 +1170,7 @@ export interface components {
             /** Format: date-time */
             closedAt: string | null;
             winnerItemId: string | null;
+            gameSessionId: string | null;
         };
         StartVotingRoundInput: {
             candidateIds: components["schemas"]["ObjectId"][];
@@ -1111,22 +1185,9 @@ export interface components {
             suggestedBy: components["schemas"]["UserSummary"];
             status: components["schemas"]["QueueStatus"];
             voteCount: number;
-            /** @description Se membros ativos podem entrar por conta própria antes da partida. */
-            selfEnrollmentEnabled: boolean;
             votingRoundId: string | null;
             /** @description Indica se o usuário autenticado já votou neste item. */
             viewerHasVoted: boolean;
-            participantIds: components["schemas"]["ObjectId"][];
-            /**
-             * @description Resumos públicos dos participantes, na mesma ordem de
-             *     `participantIds`. No histórico, continuam presentes mesmo quando o
-             *     usuário já saiu ou foi removido do grupo.
-             */
-            participants: components["schemas"]["UserSummary"][];
-            /** @description Sempre é subconjunto de `participantIds`. */
-            readyUserIds: components["schemas"]["ObjectId"][];
-            /** Format: date-time */
-            completedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1218,10 +1279,6 @@ export interface components {
         CreateQueueItemInput: {
             gameId: components["schemas"]["ObjectId"];
         };
-        TransitionQueueInput: {
-            /** @enum {string} */
-            status: "VOTING" | "PLAYING" | "COMPLETED";
-        };
         SelectParticipantsInput: {
             participantIds: components["schemas"]["ObjectId"][];
         };
@@ -1288,6 +1345,19 @@ export interface components {
                 suggestions: Record<string, never>[];
                 votes: Record<string, never>[];
                 avatar: Record<string, never> | null;
+                gameSessions: {
+                    id: components["schemas"]["ObjectId"];
+                    groupId: components["schemas"]["ObjectId"];
+                    gameId: components["schemas"]["ObjectId"];
+                    gameTitle: string;
+                    status: components["schemas"]["GameSessionStatus"];
+                    /** Format: date-time */
+                    startedAt: string | null;
+                    /** Format: date-time */
+                    endedAt: string | null;
+                    /** Format: date-time */
+                    cancelledAt: string | null;
+                }[];
             };
         };
         LoginSuccess: {
@@ -1427,9 +1497,60 @@ export interface components {
             /** @constant */
             success: true;
             data: {
-                historyItems: components["schemas"]["QueueItem"][];
+                historyItems: components["schemas"]["GameSession"][];
                 meta: components["schemas"]["PaginationMeta"];
             };
+        };
+        /** @enum {string} */
+        GameSessionStatus: "DRAFT" | "READY" | "PLAYING" | "COMPLETED" | "CANCELLED";
+        GameSession: {
+            id: components["schemas"]["ObjectId"];
+            groupId: components["schemas"]["ObjectId"];
+            sourceQueueItemId: components["schemas"]["ObjectId"];
+            votingRoundId: string | null;
+            createdById: string | null;
+            startedById: string | null;
+            endedById: string | null;
+            game: components["schemas"]["QueueGame"];
+            status: components["schemas"]["GameSessionStatus"];
+            voteCount: number;
+            /**
+             * @description Resumos públicos dos participantes, na mesma ordem de
+             *     `participantIds`. No histórico, continuam presentes mesmo quando o
+             *     usuário já saiu ou foi removido do grupo.
+             */
+            participants: components["schemas"]["UserSummary"][];
+            participantIds: components["schemas"]["ObjectId"][];
+            /** @description Sempre é subconjunto de `participantIds`. */
+            readyUserIds: components["schemas"]["ObjectId"][];
+            selfEnrollmentEnabled: boolean;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            durationSeconds: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GameSessionSuccess: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["GameSession"];
+        };
+        GameSessionListSuccess: {
+            /** @constant */
+            success: true;
+            data: {
+                meta: components["schemas"]["PaginationMeta"];
+                gameSessions: components["schemas"]["GameSession"][];
+            };
+        };
+        CreateGameSessionInput: {
+            queueItemId: components["schemas"]["ObjectId"];
         };
     };
     responses: {
@@ -1517,6 +1638,7 @@ export interface components {
         Page: number;
         Limit: number;
         Platform: components["schemas"]["Platform"];
+        SessionId: components["schemas"]["ObjectId"];
     };
     requestBodies: never;
     headers: never;
@@ -2852,8 +2974,8 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Um ou mais estados ativos separados por vírgula. Quando ausente,
-                 *     inclui todos os estados ativos.
+                 * @description Um ou mais estados reservados separados por vírgula (SUGGESTED, VOTING, SELECTED).
+                 *     Quando ausente, inclui apenas SUGGESTED e VOTING; partidas escolhidas ficam em game-sessions.
                  */
                 status?: string;
                 /** @description Busca parcial pelo título do jogo. */
@@ -2998,342 +3120,6 @@ export interface operations {
                 };
             };
             /** @description `QUEUE_ITEM_IMMUTABLE`: item concluído ou cancelado. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            422: components["responses"]["ValidationError"];
-        };
-    };
-    transitionQueueItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TransitionQueueInput"];
-            };
-        };
-        responses: {
-            /** @description Estado alterado. Ao concluir, `completedAt` é preenchido. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueItemSuccess"];
-                };
-            };
-            /** @description `INVALID_QUEUE_TRANSITION`: transição não permitida. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["InsufficientGroupRole"];
-            /** @description `GROUP_NOT_FOUND` ou `QUEUE_ITEM_NOT_FOUND`. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `QUEUE_ITEM_IMMUTABLE`: item concluído ou cancelado. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            422: components["responses"]["ValidationError"];
-        };
-    };
-    selectQueueParticipants: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SelectParticipantsInput"];
-            };
-        };
-        responses: {
-            /** @description Participantes definidos. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueItemSuccess"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["InsufficientGroupRole"];
-            /** @description `GROUP_NOT_FOUND` ou `QUEUE_ITEM_NOT_FOUND`. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `QUEUE_PARTICIPANTS_NOT_EDITABLE`: estado não permite alteração. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /**
-             * @description `VALIDATION_ERROR`, `MAX_PLAYERS_EXCEEDED` ou
-             *     `INVALID_QUEUE_PARTICIPANTS`.
-             */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    adjustQueueParticipants: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdjustParticipantsInput"];
-            };
-        };
-        responses: {
-            /** @description Participantes e prontidão recalculados. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueItemSuccess"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["InsufficientGroupRole"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["ValidationError"];
-        };
-    };
-    joinQueueParticipants: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Inscrição registrada, inclusive se já era participante. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueItemSuccess"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    leaveQueueParticipants: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Participação retirada, inclusive se já estava ausente. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueItemSuccess"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    setQueueSelfEnrollment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SelfEnrollmentInput"];
-            };
-        };
-        responses: {
-            /** @description Preferência aplicada. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueItemSuccess"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["InsufficientGroupRole"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["ValidationError"];
-        };
-    };
-    markQueueItemReady: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Prontidão registrada. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueItemSuccess"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description `NOT_QUEUE_PARTICIPANT`: somente participantes podem alterar prontidão. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `GROUP_NOT_FOUND` ou `QUEUE_ITEM_NOT_FOUND`. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `QUEUE_READINESS_NOT_EDITABLE`: estado não permite alteração. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            422: components["responses"]["ValidationError"];
-        };
-    };
-    unmarkQueueItemReady: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: components["parameters"]["GroupId"];
-                itemId: components["parameters"]["ItemId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Prontidão retirada. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueItemSuccess"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description `NOT_QUEUE_PARTICIPANT`: somente participantes podem alterar prontidão. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `GROUP_NOT_FOUND` ou `QUEUE_ITEM_NOT_FOUND`. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `QUEUE_READINESS_NOT_EDITABLE`: estado não permite alteração. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3502,6 +3288,555 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    listGameSessions: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                limit?: components["parameters"]["Limit"];
+                status?: string;
+            };
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operação concluída. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionListSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            /** @description Operação não permitida ou recurso indisponível. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Operação não permitida ou recurso indisponível. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    createLegacyGameSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGameSessionInput"];
+            };
+        };
+        responses: {
+            /** @description Operação concluída. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            /** @description Operação não permitida ou recurso indisponível. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Operação não permitida ou recurso indisponível. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getGameSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operação concluída. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            /** @description Operação não permitida ou recurso indisponível. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Operação não permitida ou recurso indisponível. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    selectGameSessionParticipants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectParticipantsInput"];
+            };
+        };
+        responses: {
+            /** @description Participantes definidos. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            /** @description `GROUP_NOT_FOUND` ou `QUEUE_ITEM_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `QUEUE_PARTICIPANTS_NOT_EDITABLE`: estado não permite alteração. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description `VALIDATION_ERROR`, `MAX_PLAYERS_EXCEEDED` ou
+             *     `INVALID_QUEUE_PARTICIPANTS`.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adjustGameSessionParticipants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustParticipantsInput"];
+            };
+        };
+        responses: {
+            /** @description Participantes e prontidão recalculados. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    joinGameSessionParticipants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Inscrição registrada, inclusive se já era participante. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    leaveGameSessionParticipants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Participação retirada, inclusive se já estava ausente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    setGameSessionSelfEnrollment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelfEnrollmentInput"];
+            };
+        };
+        responses: {
+            /** @description Preferência aplicada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    markGameSessionItemReady: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Prontidão registrada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description `NOT_QUEUE_PARTICIPANT`: somente participantes podem alterar prontidão. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `GROUP_NOT_FOUND` ou `QUEUE_ITEM_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `QUEUE_READINESS_NOT_EDITABLE`: estado não permite alteração. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    unmarkGameSessionItemReady: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Prontidão retirada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description `NOT_QUEUE_PARTICIPANT`: somente participantes podem alterar prontidão. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `GROUP_NOT_FOUND` ou `QUEUE_ITEM_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `QUEUE_READINESS_NOT_EDITABLE`: estado não permite alteração. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    startGameSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operação concluída. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            /** @description Operação não permitida ou recurso indisponível. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Operação não permitida ou recurso indisponível. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    completeGameSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operação concluída. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            /** @description Operação não permitida ou recurso indisponível. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Operação não permitida ou recurso indisponível. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    cancelGameSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operação concluída. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionSuccess"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["InsufficientGroupRole"];
+            /** @description Operação não permitida ou recurso indisponível. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Operação não permitida ou recurso indisponível. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
 }
 type FlattenedDeepRequired<T> = {
     [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
@@ -3515,9 +3850,9 @@ export const pathsApiV1GroupsGroupIdMembersGetParametersQueryStatusValues: Reado
 export const platformValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Platform"]> = ["PC", "PlayStation", "Xbox", "Switch"];
 export const groupRoleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GroupRole"]> = ["OWNER", "ADMIN", "MEMBER"];
 export const memberStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MemberStatus"]> = ["ACTIVE", "REMOVED", "INACTIVE"];
-export const queueStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QueueStatus"]> = ["SUGGESTED", "VOTING", "WAITING_PLAYERS", "READY", "PLAYING", "COMPLETED", "CANCELLED"];
-export const activeQueueStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ActiveQueueStatus"]> = ["SUGGESTED", "VOTING", "WAITING_PLAYERS", "READY", "PLAYING"];
+export const queueStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QueueStatus"]> = ["SUGGESTED", "VOTING", "SELECTED", "ARCHIVED", "CANCELLED"];
+export const activeQueueStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ActiveQueueStatus"]> = ["SUGGESTED", "VOTING", "SELECTED"];
 export const queueSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QueueSort"]> = ["votes_desc", "created_asc", "updated_desc"];
 export const votingRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["VotingRound"]["status"]> = ["OPEN", "CLOSED", "CANCELLED"];
 export const changeRoleInputRoleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChangeRoleInput"]["role"]> = ["ADMIN", "MEMBER"];
-export const transitionQueueInputStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TransitionQueueInput"]["status"]> = ["VOTING", "PLAYING", "COMPLETED"];
+export const gameSessionStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GameSessionStatus"]> = ["DRAFT", "READY", "PLAYING", "COMPLETED", "CANCELLED"];

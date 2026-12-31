@@ -9,7 +9,8 @@ import { groupDetailQuery } from "@/features/groups/queries";
 import { ApiError } from "@/lib/api";
 
 export type GroupSearch = {
-  tab?: "queue" | "members" | "history" | "settings";
+  tab?: "queue" | "sessions" | "members" | "history" | "settings";
+  sessionPage?: number;
   from?: string;
   to?: string;
   gameId?: string;

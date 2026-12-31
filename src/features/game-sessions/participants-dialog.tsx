@@ -20,13 +20,13 @@ import {
   getGroupLoadErrorMessage,
 } from "@/features/groups/group-errors";
 import { api, resolveApiAssetUrl } from "@/lib/api";
-import type { Group, QueueItem } from "@/lib/api-types";
+import type { Group, GameSession } from "@/lib/api-types";
 import { GROUP_LIVE_REFRESH_MS } from "@/lib/query-config";
 import { queryKeys } from "@/lib/query-keys";
 
 type ParticipantsDialogProps = {
   group: Group;
-  item: QueueItem;
+  item: GameSession;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -45,18 +45,16 @@ export function ParticipantsDialog({ group, item, open, onOpenChange }: Particip
   });
   const updateParticipants = useMutation({
     mutationFn: () =>
-      item.status === "VOTING"
-        ? api.queue.setParticipants(group.id, item.id, selected)
-        : api.queue.adjustParticipants(
-            group.id,
-            item.id,
-            selected.filter((id) => !initialIds.includes(id)),
-            initialIds.filter((id) => !selected.includes(id)),
-          ),
+      api.gameSessions.adjustParticipants(
+        group.id,
+        item.id,
+        selected.filter((id) => !initialIds.includes(id)),
+        initialIds.filter((id) => !selected.includes(id)),
+      ),
     onSuccess: () => {
       toast.success("Participantes atualizados.");
       void queryClient.invalidateQueries({
-        queryKey: queryKeys.queue.list(group.id),
+        queryKey: queryKeys.gameSessions.root(group.id),
       });
       onOpenChange(false);
     },
@@ -169,9 +167,7 @@ export function ParticipantsDialog({ group, item, open, onOpenChange }: Particip
             </Button>
           </DialogClose>
           <Button
-            disabled={
-              updateParticipants.isPending || (item.status === "VOTING" && selected.length === 0)
-            }
+            disabled={updateParticipants.isPending}
             onClick={() => updateParticipants.mutate()}
           >
             {updateParticipants.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
