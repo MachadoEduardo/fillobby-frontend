@@ -26,7 +26,7 @@ export function AuthPageLayout({
   footer,
 }: AuthPageLayoutProps) {
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#0F1C21] text-[#F5F1E8]">
+    <div className="dark relative min-h-screen overflow-x-hidden bg-background text-foreground">
       <div className="pointer-events-none absolute inset-0 opacity-70">
         <DarkVeil
           hueShift={0}
@@ -39,12 +39,12 @@ export function AuthPageLayout({
           respectReducedMotion
         />
       </div>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,#241B3D73_0%,transparent_34%),radial-gradient(circle_at_88%_82%,#23B5D31A_0%,transparent_28%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,#FF5F2626_0%,transparent_34%),radial-gradient(circle_at_88%_82%,#C9F23D14_0%,transparent_28%)]" />
 
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Link
           to="/"
-          className="inline-flex rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#23B5D3]"
+          className="inline-flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
           <span className="brand-wordmark text-white">Fillobby</span>
         </Link>
@@ -68,8 +68,8 @@ export function AuthPageLayout({
             </h2>
             <ul className="mt-10 space-y-4">
               {lobbyBenefits.map((benefit) => (
-                <li key={benefit} className="flex items-center gap-3 text-sm text-[#AAB7B5]">
-                  <Check className="h-4 w-4 shrink-0 text-[#23B5D3]" aria-hidden />
+                <li key={benefit} className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />
                   {benefit}
                 </li>
               ))}
@@ -81,18 +81,18 @@ export function AuthPageLayout({
             aria-labelledby="auth-title"
           >
             <header>
-              <p className="eyebrow text-[#23B5D3] lg:hidden">{mobileEyebrow}</p>
+              <p className="eyebrow text-primary lg:hidden">{mobileEyebrow}</p>
               <h1
                 id="auth-title"
                 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:mt-0"
               >
                 {title}
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-[#AAB7B5]">{description}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{description}</p>
             </header>
 
             <div className="mt-8">{children}</div>
-            <div className="mt-6 text-center text-sm text-[#AAB7B5]">{footer}</div>
+            <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>
           </section>
         </main>
       </FadeContent>

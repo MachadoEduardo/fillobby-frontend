@@ -89,7 +89,7 @@ export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
           <Link
             to="/login"
             search={{ invite: inviteCode }}
-            className="font-semibold text-[#23B5D3] transition-colors hover:text-[#72D5E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#23B5D3]"
+            className="font-semibold text-primary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             Entrar
           </Link>
@@ -158,7 +158,7 @@ export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
         />
         <Button
           type="submit"
-          className="w-full bg-[#23B5D3] text-[#0F1C21] hover:bg-[#72D5E8]"
+          className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
           disabled={!isHydrated || isSubmitting}
         >
           {isSubmitting ? "Criando conta..." : "Criar conta"}

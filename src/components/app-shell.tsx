@@ -55,7 +55,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
       <MobileNavigation pathname={pathname} user={user} onLogout={onLogout} />
 
       <div className={cn("transition-[padding] duration-200", collapsed ? "md:pl-20" : "md:pl-64")}>
-        <main className="page-enter mx-auto max-w-6xl px-4 py-8 pb-24 sm:px-6 sm:py-10 sm:pb-24 md:pb-10">
+        <main className="page-enter mx-auto max-w-6xl px-4 pb-28 pt-4 sm:px-6 md:py-10">
           {children}
         </main>
       </div>
@@ -105,20 +105,20 @@ function DesktopSidebar({ pathname, user, onLogout, collapsed, onToggle }: Deskt
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex",
+        "fixed inset-y-0 left-0 z-30 hidden flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex",
         collapsed ? "w-20" : "w-64",
       )}
     >
       <div
         className={cn(
-          "flex h-20 items-center border-b border-sidebar-border",
+          "flex h-20 items-center",
           collapsed ? "justify-center px-3" : "justify-between px-6",
         )}
       >
         {!collapsed && (
           <Link
             to="/groups"
-            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
+            className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
           >
             <span className="brand-wordmark text-sidebar-foreground">Fillobby</span>
           </Link>
@@ -128,7 +128,7 @@ function DesktopSidebar({ pathname, user, onLogout, collapsed, onToggle }: Deskt
             type="button"
             variant="ghost"
             size="icon"
-            className="text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            className="text-sidebar-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             onClick={onToggle}
             aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
             aria-expanded={!collapsed}
@@ -151,12 +151,12 @@ function DesktopSidebar({ pathname, user, onLogout, collapsed, onToggle }: Deskt
         </div>
       </nav>
 
-      <div className="border-t border-sidebar-border p-3">
+      <div className="p-3">
         <Tooltip content="Alternar tema" enabled={collapsed} className="w-full">
           <ThemeToggle
             compact={collapsed}
             className={cn(
-              "h-10 text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              "text-sidebar-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               collapsed && "w-full",
             )}
           />
@@ -172,18 +172,18 @@ function DesktopSidebar({ pathname, user, onLogout, collapsed, onToggle }: Deskt
               to="/profile"
               aria-current={profileActive ? "page" : undefined}
               className={cn(
-                "flex min-w-0 items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                "flex min-w-0 items-center rounded-2xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                 collapsed ? "h-11 w-full justify-center" : "flex-1 gap-3 px-3 py-2",
                 profileActive
-                  ? "bg-sidebar-accent text-sidebar-foreground"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                  : "text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
               )}
             >
               <UserAvatar user={user} compact={collapsed} />
               {!collapsed && (
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{user?.name}</p>
-                  <p className="text-xs text-sidebar-foreground/45">Editar perfil</p>
+                  <p className="text-xs">Editar perfil</p>
                 </div>
               )}
             </Link>
@@ -194,7 +194,7 @@ function DesktopSidebar({ pathname, user, onLogout, collapsed, onToggle }: Deskt
               variant="ghost"
               size="icon"
               className={cn(
-                "text-sidebar-foreground/60 hover:bg-sidebar-accent/60 hover:text-destructive",
+                "text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-destructive",
                 collapsed && "w-full",
               )}
               onClick={onLogout}
@@ -226,14 +226,14 @@ function DesktopNavigationLink({
         to={to}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex h-11 w-full items-center rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-          collapsed ? "justify-center" : "gap-3 px-3",
+          "flex h-12 w-full items-center rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+          collapsed ? "justify-center" : "gap-3 px-4",
           active
-            ? "bg-sidebar-accent text-sidebar-foreground"
-            : "text-sidebar-foreground/60 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+            ? "bg-sidebar-primary text-sidebar-primary-foreground"
+            : "text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
         )}
       >
-        <Icon />
+        <Icon className="size-5" />
         <span className={collapsed ? "sr-only" : undefined}>{label}</span>
       </Link>
     </Tooltip>
@@ -248,23 +248,20 @@ function MobileNavigation({ pathname, user, onLogout }: NavigationProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:hidden">
+      <header className="bg-background text-foreground md:hidden">
         <div className="flex h-16 items-center justify-between gap-3 px-4">
           <Link
             to="/groups"
-            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="brand-wordmark text-sidebar-foreground">Fillobby</span>
+            <span className="brand-wordmark">Fillobby</span>
           </Link>
           <div className="flex items-center gap-1">
-            <ThemeToggle
-              compact
-              className="text-sidebar-foreground/60 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
-            />
+            <ThemeToggle compact className="text-muted-foreground" />
             <Button
               variant="ghost"
               size="icon"
-              className="text-sidebar-foreground/60 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+              className="text-muted-foreground"
               onClick={onLogout}
               aria-label="Sair da conta"
               title="Sair"
@@ -276,7 +273,7 @@ function MobileNavigation({ pathname, user, onLogout }: NavigationProps) {
       </header>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-sidebar-border bg-sidebar text-sidebar-foreground md:hidden"
+        className="fixed inset-x-4 bottom-4 z-30 mx-auto grid max-w-md grid-cols-3 rounded-full border border-sidebar-border bg-sidebar p-1.5 text-sidebar-foreground shadow-lg md:hidden"
         aria-label="Navegação principal"
       >
         {mobileItems.map(({ to, label, icon: Icon }) => {
@@ -288,10 +285,10 @@ function MobileNavigation({ pathname, user, onLogout }: NavigationProps) {
               to={to}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring",
+                "flex min-h-13 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring",
                 active
-                  ? "bg-sidebar-accent text-sidebar-foreground"
-                  : "text-sidebar-foreground/55 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                  : "text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
               )}
             >
               {to === "/profile" ? <UserAvatar user={user} compact /> : <Icon />}

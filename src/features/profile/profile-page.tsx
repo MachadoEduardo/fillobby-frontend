@@ -284,7 +284,7 @@ export function ProfilePage() {
         )}
       </div>
 
-      <section className="relative overflow-hidden rounded-3xl bg-brand px-6 py-7 text-brand-foreground sm:px-8">
+      <section className="dark relative overflow-hidden rounded-3xl bg-brand px-6 py-7 text-brand-foreground sm:px-8">
         <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-white/8" />
         <div className="pointer-events-none absolute -right-3 -top-8 h-36 w-36 rounded-full border border-signal/45" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -296,14 +296,14 @@ export function ProfilePage() {
           </Avatar>
           <div>
             <h2 className="mt-2 text-3xl font-bold tracking-[-0.04em]">{user.name}</h2>
-            <p className="mt-1 text-sm text-brand-foreground/55">{user.email}</p>
+            <p className="mt-1 text-sm text-brand-foreground/65">{user.email}</p>
           </div>
         </div>
       </section>
 
       <div className="grid items-start gap-4 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="space-y-4">
-          <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Camera className="h-4 w-4 text-signal" />
@@ -346,7 +346,7 @@ export function ProfilePage() {
             </CardContent>
           </Card>
 
-          <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Palette className="h-4 w-4 text-signal" /> Aparência
@@ -361,7 +361,7 @@ export function ProfilePage() {
           </Card>
         </div>
 
-        <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FileUser className="h-4 w-4 text-signal" />
@@ -389,11 +389,7 @@ export function ProfilePage() {
                   A alteração de e-mail ainda não está disponível.
                 </p>
               </div>
-              <Button
-                type="submit"
-                className="bg-signal text-signal-foreground hover:bg-signal/90"
-                disabled={saving || name.trim() === user.name}
-              >
+              <Button type="submit" disabled={saving || name.trim() === user.name}>
                 {saving ? "Salvando..." : "Salvar alterações"}
               </Button>
             </form>
@@ -401,7 +397,7 @@ export function ProfilePage() {
         </Card>
       </div>
 
-      <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Joystick className="h-4 w-4 text-signal" />
@@ -435,7 +431,6 @@ export function ProfilePage() {
             </div>
             <Button
               type="submit"
-              className="bg-signal text-signal-foreground hover:bg-signal/90"
               disabled={
                 preferencesSaving ||
                 (preferredPlatforms.length === (user.preferredPlatforms ?? []).length &&
@@ -450,7 +445,7 @@ export function ProfilePage() {
         </CardContent>
       </Card>
 
-      <Card className="border-brand/12 shadow-[0_14px_40px_-34px_#17313a]">
+      <Card>
         <CardHeader>
           <div className="flex items-center gap-3">
             <div>
@@ -534,17 +529,13 @@ export function ProfilePage() {
                 </p>
               )}
             </div>
-            <Button
-              type="submit"
-              className="bg-signal text-signal-foreground hover:bg-signal/90"
-              disabled={passwordSaving}
-            >
+            <Button type="submit" disabled={passwordSaving}>
               {passwordSaving ? "Atualizando..." : "Atualizar senha"}
             </Button>
           </form>
         </CardContent>
       </Card>
-      <Card className="border-brand/12">
+      <Card>
         <CardHeader>
           <CardTitle>Conta e sessões</CardTitle>
           <p className="text-sm text-muted-foreground">

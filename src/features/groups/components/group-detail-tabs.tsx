@@ -9,7 +9,7 @@ import { GameSessionsTab } from "@/features/game-sessions/game-sessions-tab";
 import { SettingsTab } from "@/features/groups/components/settings/settings-tab";
 
 const TAB_TRIGGER_CLASS =
-  "shrink-0 rounded-none border-b-2 border-transparent px-1 py-3 data-[state=active]:border-signal data-[state=active]:bg-transparent data-[state=active]:shadow-none";
+  "min-w-11 shrink-0 rounded-none border-b-2 border-transparent px-2 py-3 data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none";
 
 export function GroupDetailTabs({
   group,
@@ -37,7 +37,7 @@ export function GroupDetailTabs({
     >
       <TabsList
         aria-label="Seções do grupo"
-        className="sticky top-0 z-10 h-auto w-full justify-start gap-5 overflow-x-auto rounded-none border-b bg-background/95 p-0 backdrop-blur"
+        className="sticky top-0 z-10 h-auto w-full justify-start gap-3 overflow-x-auto rounded-none border-b bg-background/95 p-0 backdrop-blur"
       >
         <TabsTrigger value="queue" className={TAB_TRIGGER_CLASS}>
           Fila

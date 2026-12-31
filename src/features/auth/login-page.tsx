@@ -49,7 +49,7 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
           <Link
             to="/register"
             search={{ invite: inviteCode }}
-            className="font-semibold text-[#23B5D3] transition-colors hover:text-[#72D5E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#23B5D3]"
+            className="font-semibold text-primary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             Criar conta
           </Link>
@@ -77,14 +77,17 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
         />
         <Button
           type="submit"
-          className="w-full bg-[#23B5D3] text-[#0F1C21] hover:bg-[#72D5E8]"
+          className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
           disabled={!isHydrated || isLoading || isSubmitting}
         >
           {isSubmitting ? "Entrando..." : "Entrar"}
         </Button>
       </form>
       <div className="mt-4 text-center">
-        <Link to="/forgot-password" className="text-sm text-primary hover:underline">
+        <Link
+          to="/forgot-password"
+          className="inline-flex min-h-11 items-center text-sm text-primary hover:underline"
+        >
           Esqueci minha senha
         </Link>
       </div>

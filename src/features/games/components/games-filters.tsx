@@ -45,7 +45,7 @@ export function GamesFilters({
             autoComplete="off"
             placeholder="Buscar por título"
             value={search}
-            className="h-10 bg-card pl-9"
+            className="bg-card pl-9"
             onChange={(event) => onSearchChange(event.target.value)}
           />
         </div>
@@ -53,7 +53,7 @@ export function GamesFilters({
           value={platform}
           onValueChange={(value) => onPlatformChange(value as GamesPlatformFilter)}
         >
-          <SelectTrigger className="h-10 bg-card" aria-label="Filtrar por plataforma">
+          <SelectTrigger className="bg-card" aria-label="Filtrar por plataforma">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -33,7 +33,7 @@ export function ForgotPasswordPage() {
       description="Informe seu e-mail para receber um link de recuperação."
       mobileEyebrow="Sua conta"
       footer={
-        <Link to="/login" className="text-primary">
+        <Link to="/login" className="inline-flex min-h-11 items-center text-primary">
           Voltar ao login
         </Link>
       }

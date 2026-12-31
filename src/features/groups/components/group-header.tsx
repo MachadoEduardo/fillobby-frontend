@@ -28,7 +28,7 @@ export function GroupHeader({ group }: { group: Group }) {
   }
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-brand px-5 py-6 text-brand-foreground sm:px-7 sm:py-8">
+    <section className="dark relative overflow-hidden rounded-3xl bg-brand px-5 py-6 text-brand-foreground sm:px-7 sm:py-8">
       <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border border-white/8" />
       <div className="pointer-events-none absolute -right-6 -top-10 h-40 w-40 rounded-full border border-signal/45" />
       <div className="relative flex flex-wrap items-start gap-4">
@@ -42,10 +42,10 @@ export function GroupHeader({ group }: { group: Group }) {
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/8 font-mono text-lg font-semibold tracking-tight text-signal">
+        <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/8 font-mono text-lg font-semibold tracking-tight text-highlight sm:flex">
           {group.name.slice(0, 2).toLocaleUpperCase("pt-BR")}
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-44">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl">{group.name}</h1>
             <RoleBadge role={group.role} />
@@ -56,8 +56,8 @@ export function GroupHeader({ group }: { group: Group }) {
             </p>
           )}
           {inviteCode && (
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-brand-foreground/50">Convite</span>
+            <div className="-ml-15 mt-4 flex flex-wrap items-center gap-2 sm:ml-0 sm:mt-5">
+              <span className="text-xs text-brand-foreground/65">Convite</span>
               <code
                 aria-label="Código de convite"
                 className="mono-data rounded-lg border border-white/12 bg-white/8 px-3 py-1.5 text-sm font-semibold tracking-[0.16em] text-brand-foreground"
@@ -114,7 +114,7 @@ function LeaveGroupButton({ group }: { group: Group }) {
     <Button
       variant="ghost"
       size="sm"
-      className="text-brand-foreground/55 hover:bg-white/8 hover:text-brand-foreground"
+      className="text-brand-foreground/65 hover:bg-white/8 hover:text-brand-foreground"
       disabled={leaveGroup.isPending}
       onClick={() => {
         if (confirm(`Sair de "${group.name}"?`)) leaveGroup.mutate();

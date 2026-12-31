@@ -35,7 +35,7 @@ export function VerifyEmailPage({ token }: { token?: string }) {
       description={message}
       mobileEyebrow="Sua conta"
       footer={
-        <Link to="/groups" className="text-primary">
+        <Link to="/groups" className="inline-flex min-h-11 items-center text-primary">
           Ir para meus grupos
         </Link>
       }

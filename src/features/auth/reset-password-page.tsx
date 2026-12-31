@@ -42,7 +42,7 @@ export function ResetPasswordPage({ token }: { token?: string }) {
       description="Escolha uma senha para recuperar sua conta."
       mobileEyebrow="Sua conta"
       footer={
-        <Link to="/forgot-password" className="text-primary">
+        <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-primary">
           Solicitar novo link
         </Link>
       }

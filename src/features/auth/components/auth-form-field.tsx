@@ -27,7 +27,7 @@ export function AuthFormField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="text-[#F5F1E8]">
+      <Label htmlFor={id} className="text-foreground">
         {label}
       </Label>
       {type === "password" ? (
@@ -37,7 +37,7 @@ export function AuthFormField({
           aria-invalid={errorsId ? true : inputProps["aria-invalid"]}
           aria-describedby={describedBy || undefined}
           className={cn(
-            "border-[#30434A] bg-transparent text-[#F5F1E8] placeholder:text-[#AAB7B5] focus-visible:border-[#23B5D3] focus-visible:ring-[#23B5D3]/20",
+            "border-input bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20",
             className,
           )}
           toggleClassName="text-brand-foreground/65 hover:text-brand-foreground"
@@ -50,18 +50,18 @@ export function AuthFormField({
           aria-invalid={errorsId ? true : inputProps["aria-invalid"]}
           aria-describedby={describedBy || undefined}
           className={cn(
-            "border-[#30434A] bg-transparent text-[#F5F1E8] placeholder:text-[#AAB7B5] focus-visible:border-[#23B5D3] focus-visible:ring-[#23B5D3]/20",
+            "border-input bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20",
             className,
           )}
         />
       )}
       {helpText && (
-        <p id={helpId} className="text-xs leading-relaxed text-[#AAB7B5]">
+        <p id={helpId} className="text-xs leading-relaxed text-muted-foreground">
           {helpText}
         </p>
       )}
       {errorsId && (
-        <ul id={errorsId} role="alert" className="space-y-1 text-xs text-[#EF8A82]">
+        <ul id={errorsId} role="alert" className="space-y-1 text-xs text-destructive">
           {errorMessages.map((message, index) => (
             <li key={`${message}-${index}`}>{message}</li>
           ))}

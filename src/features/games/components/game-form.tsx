@@ -113,7 +113,7 @@ export function GameForm({
             {PLATFORMS.map((platform) => (
               <label
                 key={platform}
-                className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm transition-colors hover:bg-accent"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm transition-colors hover:bg-accent"
               >
                 <Checkbox
                   checked={platforms.includes(platform)}
