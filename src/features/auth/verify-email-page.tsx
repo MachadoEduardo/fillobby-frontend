@@ -5,6 +5,12 @@ import { AuthPageLayout } from "./components/auth-page-layout";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
+const INVALID_LINK_MESSAGE =
+  "Link inválido ou expirado. Entre nos seus grupos e toque em Reenviar para receber outro.";
+
+/** Link vencido, já usado ou copiado pela metade. */
+const INVALID_LINK_CODES = ["ACCOUNT_TOKEN_INVALID", "VALIDATION_ERROR"];
+
 export function VerifyEmailPage({ token }: { token?: string }) {
   const { refresh } = useAuth();
   const requested = useRef(false);
@@ -16,7 +22,7 @@ export function VerifyEmailPage({ token }: { token?: string }) {
     requested.current = true;
     if (!token) {
       setFailed(true);
-      setMessage("Link inválido. Solicite um novo no seu perfil.");
+      setMessage(INVALID_LINK_MESSAGE);
       return;
     }
     void api.auth
@@ -27,6 +33,10 @@ export function VerifyEmailPage({ token }: { token?: string }) {
       })
       .catch((error: unknown) => {
         setFailed(true);
+        if (error instanceof ApiError && INVALID_LINK_CODES.includes(error.code)) {
+          setMessage(INVALID_LINK_MESSAGE);
+          return;
+        }
         setMessage(
           error instanceof ApiError ? error.message : "Não foi possível confirmar o e-mail.",
         );

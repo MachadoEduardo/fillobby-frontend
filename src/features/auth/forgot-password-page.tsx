@@ -31,7 +31,7 @@ export function ForgotPasswordPage() {
   return (
     <AuthPageLayout
       title="Recuperar senha"
-      description="Informe seu e-mail para receber um link de recuperação."
+      description={sent ? undefined : "Informe seu e-mail para receber um link de recuperação."}
       footer={
         <Link
           to="/login"

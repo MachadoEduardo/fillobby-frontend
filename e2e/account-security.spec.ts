@@ -47,6 +47,22 @@ test("desativa a conta e mantém recuperação acessível", async ({ page, reque
   await expect(
     page.getByText("Se o e-mail estiver cadastrado, enviaremos um link de recuperação."),
   ).toBeVisible();
+  await expect(page.getByText("Informe seu e-mail")).toHaveCount(0);
+});
+
+test("link de verificação inválido leva a pessoa até o reenvio", async ({ page, request }) => {
+  const unknownToken = "a".repeat(64);
+  for (const query of ["", "?token=cortado", `?token=${unknownToken}`]) {
+    await page.goto(`/verify-email${query}`);
+    await expect(page.getByRole("alert")).toContainText("toque em Reenviar");
+  }
+
+  const user = createTestUser("InvalidLink");
+  await registerViaApi(request, user);
+  await loginViaUi(page, user);
+  await page.goto("/verify-email");
+  await page.getByRole("link", { name: "Ir para meus grupos" }).click();
+  await expect(page.getByRole("button", { name: "Reenviar" })).toBeVisible();
 });
 
 test("mantém a sessão quando o servidor está indisponível ao recarregar", async ({
