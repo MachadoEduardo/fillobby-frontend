@@ -101,23 +101,22 @@ export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
       description={
         groupName
           ? `Depois é só confirmar sua entrada em ${groupName}.`
-          : "Comece a organizar as partidas, reunir votos e acompanhar quem está pronto para jogar."
+          : "Você entra com uma figurinha e pode trocar no perfil."
       }
-      mobileEyebrow="Seu lobby começa aqui"
       footer={
         <>
           Já tem conta?{" "}
           <Link
             to="/login"
             search={{ invite: inviteCode }}
-            className="font-semibold text-primary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             Entrar
           </Link>
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <AuthFormField
           id="name"
           label="Nome"
@@ -179,7 +178,7 @@ export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
         />
         <Button
           type="submit"
-          className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+          className="w-full"
           disabled={!isHydrated || isLoading || isSubmitting}
         >
           {isSubmitting ? "Criando conta..." : "Criar conta"}

@@ -2,7 +2,6 @@ import type { ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
-import { cn } from "@/lib/utils";
 
 type AuthFormFieldProps = Omit<ComponentProps<typeof Input>, "id"> & {
   id: string;
@@ -16,7 +15,6 @@ export function AuthFormField({
   label,
   helpText,
   errors,
-  className,
   type,
   ...inputProps
 }: AuthFormFieldProps) {
@@ -27,20 +25,13 @@ export function AuthFormField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="text-foreground">
-        {label}
-      </Label>
+      <Label htmlFor={id}>{label}</Label>
       {type === "password" ? (
         <PasswordInput
           {...inputProps}
           id={id}
           aria-invalid={errorsId ? true : inputProps["aria-invalid"]}
           aria-describedby={describedBy || undefined}
-          className={cn(
-            "border-input bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20",
-            className,
-          )}
-          toggleClassName="text-brand-foreground/65 hover:text-brand-foreground"
         />
       ) : (
         <Input
@@ -49,10 +40,6 @@ export function AuthFormField({
           type={type}
           aria-invalid={errorsId ? true : inputProps["aria-invalid"]}
           aria-describedby={describedBy || undefined}
-          className={cn(
-            "border-input bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20",
-            className,
-          )}
         />
       )}
       {helpText && (

@@ -56,7 +56,7 @@ Rosa `#FF8FC0` pertence às figurinhas e entra como token quando for usado.
 
 ### Componentes
 
-A base funcional é o **shadcn/ui** adaptado a estes tokens. Componentes não recebem cor fixa em hexadecimal. As telas públicas e os painéis de marca usam a classe `dark` para fixar o tema escuro, em vez de repetir cores.
+A base funcional é o **shadcn/ui** adaptado a estes tokens. Componentes não recebem cor fixa em hexadecimal. Os painéis de marca usam a classe `dark` para fixar o tema escuro, em vez de repetir cores. As telas públicas seguem o tema escolhido pela pessoa.
 
 ### Tipografia
 
@@ -89,9 +89,9 @@ Entregáveis futuros: símbolo, composição horizontal, versão monocromática,
 
 ### Páginas prioritárias
 
-1. **Landing:** contar a história “sugerir, decidir, reunir, jogar” com figurinhas e uma página de álbum quase completa, não um dashboard vazio.
+1. **Landing:** contar a história “sugerir, decidir, reunir, jogar” com figurinhas e uma página de álbum quase completa, não um dashboard vazio. A partida de exemplo (`LobbyExample`) tem sempre uma vaga para quem está lendo.
 2. **Grupo/fila:** tornar o estado atual e a próxima ação imediatamente visíveis. Este é o coração visual do produto.
-3. **Autenticação:** levar do convite ao lobby com o menor número de passos.
+3. **Autenticação:** levar do convite ao lobby com o menor número de passos. A mesma página do álbum acompanha o formulário: em faixa no celular (`LobbyStrip`), inteira no desktop.
 4. **Lista de grupos:** diferenciar grupos por figurinhas, participantes recentes e última atividade, em vez de repetir o mesmo ícone.
 5. **Catálogo:** priorizar capas e descoberta, mantendo autoria e administração em segundo plano.
 
@@ -147,6 +147,5 @@ Depois da entrega 4, validar com um grupo real antes de seguir.
 
 A entrega 1 (base visual) está implementada. Ainda pertencem à direção anterior e mudam nas próximas entregas:
 
-- os fundos animados da landing (Molten Metal) e da autenticação (Dark Veil), na entrega 5;
 - os ícones genéricos no lugar das pessoas, na entrega 2;
 - a hierarquia do cabeçalho, da fila e das partidas do grupo, nas entregas 3 e 4.

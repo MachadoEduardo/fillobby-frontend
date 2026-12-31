@@ -43,23 +43,22 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
       description={
         groupName
           ? `Depois é só confirmar sua entrada em ${groupName}.`
-          : "Acesse seus grupos, acompanhe os votos e encontre a galera pronta para jogar."
+          : "A galera já está na página. Só falta você."
       }
-      mobileEyebrow="Bem-vindo de volta"
       footer={
         <>
           Ainda não tem conta?{" "}
           <Link
             to="/register"
             search={{ invite: inviteCode }}
-            className="font-semibold text-primary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             Criar conta
           </Link>
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <AuthFormField
           id="email"
           label="E-mail"
@@ -80,16 +79,16 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
         />
         <Button
           type="submit"
-          className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+          className="w-full"
           disabled={!isHydrated || isLoading || isSubmitting}
         >
           {isSubmitting ? "Entrando..." : "Entrar"}
         </Button>
       </form>
-      <div className="mt-4 text-center">
+      <div className="mt-2 text-center">
         <Link
           to="/forgot-password"
-          className="inline-flex min-h-11 items-center text-sm text-primary hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
         >
           Esqueci minha senha
         </Link>

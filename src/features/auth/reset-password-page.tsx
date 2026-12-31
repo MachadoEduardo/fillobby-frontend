@@ -40,9 +40,11 @@ export function ResetPasswordPage({ token }: { token?: string }) {
     <AuthPageLayout
       title="Definir nova senha"
       description="Escolha uma senha para recuperar sua conta."
-      mobileEyebrow="Sua conta"
       footer={
-        <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-primary">
+        <Link
+          to="/forgot-password"
+          className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4"
+        >
           Solicitar novo link
         </Link>
       }
