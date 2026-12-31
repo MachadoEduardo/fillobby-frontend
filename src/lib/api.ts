@@ -1,6 +1,6 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./generated/openapi";
-import type { ApiErrorPayload, Platform, PublicUser, QueueStatus } from "./api-types";
+import type { ApiErrorPayload, Platform, PublicUser, QueueStatus, Sticker } from "./api-types";
 
 export const API_BASE_URL =
   typeof window === "undefined" ? "http://localhost:5173" : window.location.origin;
@@ -255,6 +255,8 @@ export const api = {
     }) => unwrap(client.PATCH("/api/v1/profile/password", { body: input })),
     updatePreferences: (preferredPlatforms: Platform[]) =>
       unwrap(client.PATCH("/api/v1/profile/preferences", { body: { preferredPlatforms } })),
+    updateSticker: (sticker: Sticker) =>
+      unwrap(client.PATCH("/api/v1/profile/sticker", { body: { sticker } })),
     uploadAvatar: (file: File) =>
       request<PublicUser>("/api/v1/profile/avatar", {
         method: "PUT",

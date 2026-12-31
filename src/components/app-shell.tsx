@@ -3,10 +3,9 @@ import { useIsFetching } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Library, LogOut, UserRound, Users } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/person-avatar";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
-import { resolveApiAssetUrl } from "@/lib/api";
 import type { PublicUser } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
@@ -291,7 +290,7 @@ function MobileNavigation({ pathname, user, onLogout }: NavigationProps) {
                   : "text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
               )}
             >
-              {to === "/profile" ? <UserAvatar user={user} compact /> : <Icon />}
+              {to === "/profile" ? <UserAvatar user={user} compact /> : <Icon className="size-5" />}
               <span>{label}</span>
             </Link>
           );
@@ -302,14 +301,8 @@ function MobileNavigation({ pathname, user, onLogout }: NavigationProps) {
 }
 
 function UserAvatar({ user, compact = false }: { user: PublicUser | null; compact?: boolean }) {
-  return (
-    <Avatar className={compact ? "h-5 w-5" : "h-9 w-9"}>
-      <AvatarImage src={resolveApiAssetUrl(user?.avatarUrl)} alt={user?.name ?? "Perfil"} />
-      <AvatarFallback>
-        <UserRound className={compact ? "h-3 w-3" : "h-4 w-4"} />
-      </AvatarFallback>
-    </Avatar>
-  );
+  if (!user) return <UserRound className={compact ? "h-5 w-5" : "h-9 w-9"} />;
+  return <PersonAvatar person={user} className={compact ? "h-6 w-6" : "h-9 w-9"} />;
 }
 
 function isRouteActive(pathname: string, route: string) {

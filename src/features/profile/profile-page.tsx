@@ -1,18 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import {
-  Camera,
-  Gamepad2,
-  Palette,
-  ShieldCheck,
-  Joystick,
-  Trash2,
-  FileUser,
-  UserRound,
-} from "lucide-react";
+import { Camera, Gamepad2, Palette, ShieldCheck, Joystick, Trash2, FileUser } from "lucide-react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/person-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -21,7 +12,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
-import { api, ApiError, resolveApiAssetUrl } from "@/lib/api";
+import { StickerPicker } from "@/features/profile/sticker-picker";
+import { api, ApiError } from "@/lib/api";
 import { PLATFORMS, type ErrorDetail, type Platform } from "@/lib/api-types";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme-context";
@@ -288,18 +280,15 @@ export function ProfilePage() {
         <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-white/8" />
         <div className="pointer-events-none absolute -right-3 -top-8 h-36 w-36 rounded-full border border-signal/45" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <Avatar className="h-24 w-24 border-4 border-white/10">
-            <AvatarImage src={resolveApiAssetUrl(user.avatarUrl)} alt={user.name} />
-            <AvatarFallback className="bg-white/8">
-              <UserRound className="h-8 w-8 text-brand-foreground/45" />
-            </AvatarFallback>
-          </Avatar>
+          <PersonAvatar person={user} className="h-28 w-28" />
           <div>
             <h2 className="mt-2 text-3xl font-bold tracking-[-0.04em]">{user.name}</h2>
             <p className="mt-1 text-sm text-brand-foreground/65">{user.email}</p>
           </div>
         </div>
       </section>
+
+      <StickerPicker user={user} onSaved={synchronizeUser} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="space-y-4">

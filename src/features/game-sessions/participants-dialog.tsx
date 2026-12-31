@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, LoaderCircle, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/person-avatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -19,7 +19,7 @@ import {
   getGroupActionErrorMessage,
   getGroupLoadErrorMessage,
 } from "@/features/groups/group-errors";
-import { api, resolveApiAssetUrl } from "@/lib/api";
+import { api } from "@/lib/api";
 import type { Group, GameSession } from "@/lib/api-types";
 import { GROUP_LIVE_REFRESH_MS } from "@/lib/query-config";
 import { queryKeys } from "@/lib/query-keys";
@@ -142,10 +142,7 @@ export function ParticipantsDialog({ group, item, open, onOpenChange }: Particip
                   }
                   onCheckedChange={() => toggleParticipant(member.id)}
                 />
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={resolveApiAssetUrl(member.avatarUrl)} />
-                  <AvatarFallback>{member.name.slice(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
+                <PersonAvatar person={member} className="h-9 w-9" />
                 <span className="text-sm">{member.name}</span>
               </label>
             ))}

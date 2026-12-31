@@ -1,5 +1,5 @@
 import { Crown, Trash2 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/person-avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmGroupActionDialog } from "@/features/groups/components/confirm-group-action-dialog";
@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/select";
 import { RoleBadge } from "@/features/groups/components/role-badge";
 import { useMemberActions } from "@/features/groups/hooks/use-member-actions";
-import { resolveApiAssetUrl } from "@/lib/api";
 import type { Group, Member } from "@/lib/api-types";
 import { useAuth } from "@/lib/auth";
 
@@ -31,10 +30,7 @@ export function MemberRow({ member, group }: { member: Member; group: Group }) {
   return (
     <Card>
       <CardContent className="flex flex-wrap items-center gap-3 p-3">
-        <Avatar>
-          <AvatarImage src={resolveApiAssetUrl(member.avatarUrl)} />
-          <AvatarFallback>{member.name.slice(0, 2).toUpperCase()}</AvatarFallback>
-        </Avatar>
+        <PersonAvatar person={member} />
         <div className="flex-1">
           <div className="font-medium">
             {member.name} {isSelf && <span className="text-xs text-muted-foreground">(você)</span>}
