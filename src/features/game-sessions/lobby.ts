@@ -79,8 +79,10 @@ function headlineFor(item: GameSession, viewerId: string | undefined, vacancies:
     return item.selfEnrollmentEnabled
       ? "Página em branco. Quem começa?"
       : "Ninguém na partida ainda";
-  if (waiting.length === 1)
-    return waiting[0] === viewerId ? "Só falta você confirmar" : "Falta 1 pessoa confirmar";
+  const others = waiting.filter((id) => id !== viewerId).length;
+  if (others < waiting.length)
+    return others ? `Falta você e mais ${others}` : "Só falta você confirmar";
+  if (waiting.length === 1) return "Falta 1 pessoa confirmar";
   if (waiting.length > 1) return `Faltam ${waiting.length} pessoas confirmarem`;
   if (!item.selfEnrollmentEnabled || vacancies === 0) return "A galera está pronta";
   if (vacancies === null) return "Todos prontos, e ainda dá para entrar";

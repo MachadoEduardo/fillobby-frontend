@@ -98,9 +98,7 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
       await participantsDialog.getByRole("checkbox", { name: owner.name }).check();
       await participantsDialog.getByRole("checkbox", { name: member.name }).check();
       await participantsDialog.getByRole("button", { name: "Salvar participantes" }).click();
-      await expect(
-        sessionItem(ownerPage, gameName).getByText("Faltam 2 pessoas confirmarem"),
-      ).toBeVisible();
+      await expect(sessionItem(ownerPage, gameName).getByText("Falta você e mais 1")).toBeVisible();
     });
 
     await test.step("confirmar prontidão, jogar e concluir a partida", async () => {

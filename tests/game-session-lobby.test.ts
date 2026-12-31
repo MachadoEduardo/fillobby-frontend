@@ -45,6 +45,14 @@ describe("lobby da partida", () => {
     );
   });
 
+  it("inclui a pessoa na conta quando ela também falta", () => {
+    expect(lobby({ players: ["me", "a"] }).headline).toBe("Falta você e mais 1");
+    expect(lobby({ players: ["a", "me", "b", "c"], ready: ["c"] }).headline).toBe(
+      "Falta você e mais 2",
+    );
+    expect(lobby({ players: ["a", "b"] }).headline).toBe("Faltam 2 pessoas confirmarem");
+  });
+
   it("separa todos prontos de página completa", () => {
     const players = ["me", "a", "b"];
     expect(lobby({ players, ready: players }).headline).toBe("Todos prontos, e ainda cabe 1");
