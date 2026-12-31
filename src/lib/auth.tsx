@@ -10,6 +10,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import {
   api,
+  getStoredToken,
   onUnauthorized,
   onSessionUpdated,
   refreshSession,
@@ -59,12 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
+    // Visitante sem conta aberta não tem o que limpar, e limpar cancelaria as buscas públicas.
+    const hadSession = getStoredToken() !== null;
     try {
       const data = await refreshSession();
       if (data) {
         setUser(data.user);
         setToken(data.token);
-      } else {
+      } else if (hadSession) {
         clearSession();
       }
     } finally {

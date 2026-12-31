@@ -390,6 +390,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/invites/{inviteCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver de qual grupo é um convite
+         * @description Rota pública, para a pessoa saber em qual grupo vai entrar antes de criar
+         *     a conta. Retorna somente o nome do grupo. Não associa ninguém ao grupo.
+         */
+        get: operations["getGroupInvite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups/{groupId}/leave": {
         parameters: {
             query?: never;
@@ -1403,6 +1424,13 @@ export interface components {
             success: true;
             data: components["schemas"]["Group"];
         };
+        GroupInviteSuccess: {
+            /** @constant */
+            success: true;
+            data: {
+                groupName: string;
+            };
+        };
         GroupListSuccess: {
             /** @constant */
             success: true;
@@ -2341,6 +2369,39 @@ export interface operations {
                 };
             };
             /** @description `INVITE_NOT_FOUND`: convite inexistente ou grupo inativo. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getGroupInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Comparado sem distinção entre maiúsculas e minúsculas. */
+                inviteCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Convite válido. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupInviteSuccess"];
+                };
+            };
+            /** @description `INVITE_NOT_FOUND`: convite inexistente, renovado ou grupo inativo. */
             404: {
                 headers: {
                     [name: string]: unknown;

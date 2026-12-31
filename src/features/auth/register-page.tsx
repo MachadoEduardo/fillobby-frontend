@@ -3,8 +3,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AuthFormField } from "@/features/auth/components/auth-form-field";
 import { AuthPageLayout } from "@/features/auth/components/auth-page-layout";
+import { SignedInRedirect } from "@/features/auth/components/signed-in-redirect";
 import { Button } from "@/components/ui/button";
+import { useInvite } from "@/features/groups/hooks/use-invite";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 type FieldErrors = Record<string, string[]>;
 
@@ -19,6 +22,8 @@ function getFieldErrors(error: ApiError) {
 }
 
 export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
+  const { login, isLoading, isAuthenticated } = useAuth();
+  const { groupName } = useInvite(inviteCode);
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,6 +47,17 @@ export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
     });
   }
 
+  async function signIn() {
+    try {
+      await login(email, password);
+      toast.success("Conta criada!");
+    } catch {
+      // A conta já existe: repetir o cadastro daria e-mail duplicado.
+      toast.success("Conta criada! Entre para continuar.");
+      void navigate({ to: "/login", search: { invite: inviteCode } });
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFieldErrors({});
@@ -57,8 +73,7 @@ export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
 
     try {
       await api.auth.register({ name, email, password, confirmPassword });
-      toast.success("Conta criada! Faça login para continuar.");
-      navigate({ to: "/login", search: { invite: inviteCode } });
+      await signIn();
     } catch (error) {
       if (!(error instanceof ApiError)) {
         toast.error("Erro ao cadastrar.");
@@ -78,10 +93,16 @@ export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
     }
   }
 
+  if (isAuthenticated) return <SignedInRedirect inviteCode={inviteCode} />;
+
   return (
     <AuthPageLayout
       title="Crie sua conta"
-      description="Comece a organizar as partidas, reunir votos e acompanhar quem está pronto para jogar."
+      description={
+        groupName
+          ? `Depois é só confirmar sua entrada em ${groupName}.`
+          : "Comece a organizar as partidas, reunir votos e acompanhar quem está pronto para jogar."
+      }
       mobileEyebrow="Seu lobby começa aqui"
       footer={
         <>
@@ -159,7 +180,7 @@ export function RegisterPage({ inviteCode }: { inviteCode?: string }) {
         <Button
           type="submit"
           className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-          disabled={!isHydrated || isSubmitting}
+          disabled={!isHydrated || isLoading || isSubmitting}
         >
           {isSubmitting ? "Criando conta..." : "Criar conta"}
         </Button>

@@ -1,15 +1,17 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AuthFormField } from "@/features/auth/components/auth-form-field";
 import { AuthPageLayout } from "@/features/auth/components/auth-page-layout";
+import { SignedInRedirect } from "@/features/auth/components/signed-in-redirect";
 import { Button } from "@/components/ui/button";
+import { useInvite } from "@/features/groups/hooks/use-invite";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 export function LoginPage({ inviteCode }: { inviteCode?: string }) {
-  const { login, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const { login, isLoading, isAuthenticated } = useAuth();
+  const { groupName } = useInvite(inviteCode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,11 +28,6 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
     try {
       await login(email, password);
       toast.success("Bem-vindo de volta!");
-      if (inviteCode) {
-        navigate({ to: "/invite/$code", params: { code: inviteCode }, replace: true });
-      } else {
-        navigate({ to: "/groups" });
-      }
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : "Erro ao entrar.");
     } finally {
@@ -38,10 +35,16 @@ export function LoginPage({ inviteCode }: { inviteCode?: string }) {
     }
   }
 
+  if (isAuthenticated) return <SignedInRedirect inviteCode={inviteCode} />;
+
   return (
     <AuthPageLayout
       title="Entre na sua conta"
-      description="Acesse seus grupos, acompanhe os votos e encontre a galera pronta para jogar."
+      description={
+        groupName
+          ? `Depois é só confirmar sua entrada em ${groupName}.`
+          : "Acesse seus grupos, acompanhe os votos e encontre a galera pronta para jogar."
+      }
       mobileEyebrow="Bem-vindo de volta"
       footer={
         <>

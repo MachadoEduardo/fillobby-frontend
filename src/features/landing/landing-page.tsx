@@ -36,9 +36,9 @@ const platformLogos: LogoItem[] = [
 ];
 
 export function LandingPage() {
-  const { isAuthenticated, isLoading } = useAuth();
-  if (isLoading) return null;
-  if (isAuthenticated) return <Navigate to="/groups" />;
+  // Não espera a sessão: a página já sai pronta do servidor, e quem tem conta é levado aos grupos.
+  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) return <Navigate to="/groups" replace />;
 
   return (
     <div className="app-page min-h-screen">

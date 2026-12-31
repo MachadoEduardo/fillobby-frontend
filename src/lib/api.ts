@@ -276,6 +276,10 @@ export const api = {
       unwrap(client.GET("/api/v1/groups", { params: { query } })),
     create: (input: { name: string; description?: string | null }) =>
       unwrap(client.POST("/api/v1/groups", { body: input })),
+    getInvite: (inviteCode: string) =>
+      unwrap(
+        client.GET("/api/v1/groups/invites/{inviteCode}", { params: { path: { inviteCode } } }),
+      ),
     join: (input: { inviteCode: string }) =>
       unwrap(client.POST("/api/v1/groups/join", { body: input })),
     get: (groupId: string) =>

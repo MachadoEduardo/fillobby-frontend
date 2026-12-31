@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createTestUser, E2E_API_URL, registerAndLoginViaUi } from "./support/users";
+import { createTestUser, E2E_API_URL, registerViaUi } from "./support/users";
 
 test("conclui o fluxo central de uma partida entre dois membros", async ({ browser, request }) => {
   const ownerContext = await browser.newContext();
@@ -14,8 +14,8 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
 
   try {
     await test.step("cadastrar e autenticar os dois usuários pela interface", async () => {
-      await registerAndLoginViaUi(ownerPage, owner);
-      await registerAndLoginViaUi(memberPage, member);
+      await registerViaUi(ownerPage, owner);
+      await registerViaUi(memberPage, member);
     });
 
     let groupUrl = "";
