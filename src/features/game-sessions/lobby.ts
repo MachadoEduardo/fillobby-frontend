@@ -27,6 +27,51 @@ export function describeLobby(item: GameSession, viewerId: string | undefined): 
   };
 }
 
+export function canJoinLobby(item: GameSession, viewerId: string | undefined) {
+  return (
+    isLobby(item) &&
+    item.selfEnrollmentEnabled &&
+    !(viewerId && item.participantIds.includes(viewerId)) &&
+    !describeLobby(item, viewerId).full
+  );
+}
+
+/** Partida que ainda não começou. */
+export function isLobby(item: GameSession) {
+  return item.status === "DRAFT" || item.status === "READY";
+}
+
+const PRIORITY = { confirm: 0, join: 1, wait: 2, playing: 3 };
+
+function priorityOf(item: GameSession, viewerId: string | undefined) {
+  if (viewerId && item.participantIds.includes(viewerId))
+    return item.readyUserIds.includes(viewerId) ? PRIORITY.wait : PRIORITY.confirm;
+  return canJoinLobby(item, viewerId) ? PRIORITY.join : PRIORITY.wait;
+}
+
+/**
+ * Primeiro a partida que espera algo da pessoa; por último a que já está em andamento.
+ * `seen` guarda a prioridade de quando a partida apareceu na aba: quem entra ou confirma não vê
+ * outra partida, com o mesmo botão, trocar de lugar debaixo do dedo.
+ */
+export function orderByPendingStep(
+  items: GameSession[],
+  viewerId: string | undefined,
+  seen: Map<string, number>,
+) {
+  function position(item: GameSession) {
+    if (!isLobby(item)) return PRIORITY.playing;
+    const priority = seen.get(item.id) ?? priorityOf(item, viewerId);
+    seen.set(item.id, priority);
+    return priority;
+  }
+
+  return items
+    .map((item) => ({ item, position: position(item) }))
+    .sort((a, b) => a.position - b.position)
+    .map(({ item }) => item);
+}
+
 function headlineFor(item: GameSession, viewerId: string | undefined, vacancies: number | null) {
   const waiting = item.participantIds.filter((id) => !item.readyUserIds.includes(id));
 

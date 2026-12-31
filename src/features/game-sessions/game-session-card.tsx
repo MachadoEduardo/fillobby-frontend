@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 import { AlbumPage } from "./album-page";
-import { describeLobby } from "./lobby";
+import { canJoinLobby, describeLobby, isLobby } from "./lobby";
 import { ParticipantsDialog } from "./participants-dialog";
 
 type Action =
@@ -20,11 +20,11 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
   const client = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const admin = group.role === "OWNER" || group.role === "ADMIN";
-  const editable = item.status === "DRAFT" || item.status === "READY";
+  const editable = isLobby(item);
   const participating = Boolean(user && item.participantIds.includes(user.id));
   const ready = Boolean(user && item.readyUserIds.includes(user.id));
   const lobby = describeLobby(item, user?.id);
-  const canJoin = editable && !participating && item.selfEnrollmentEnabled && !lobby.full;
+  const canJoin = canJoinLobby(item, user?.id);
   const canStart = admin && item.status === "READY";
   function refresh() {
     return Promise.all(
@@ -95,7 +95,6 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
           </span>
         )}
       </p>
-      <AlbumPage item={item} viewerId={user?.id} emptySlots={editable ? lobby.emptySlots : 0} />
       {editable && !participating && !canJoin && (
         <p className="text-sm">
           {lobby.full
@@ -103,7 +102,8 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
             : "As inscrições estão fechadas. Fale com quem organiza o grupo para entrar."}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2 empty:hidden">
+      <div className="flex flex-wrap items-center gap-2">
+        <AlbumPage item={item} viewerId={user?.id} emptySlots={editable ? lobby.emptySlots : 0} />
         {canStart && (
           <Button
             size="lg"
@@ -125,12 +125,19 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
             Concluir partida
           </Button>
         )}
-        {/* O mesmo botão conduz entrar e confirmar; aria-disabled mantém o foco durante o envio. */}
+        {/*
+          O mesmo botão conduz entrar e confirmar; aria-disabled mantém o foco durante o envio.
+          Enquanto falta esse passo, ele flutua sobre a página do álbum, acima da navegação do
+          celular, e nunca sobe até o nome do jogo.
+        */}
         {ownStep && (
           <Button
             size={ready ? "default" : "lg"}
             variant={ready ? "outline" : "default"}
-            className={cn("aria-disabled:opacity-50", !ready && "w-full sm:w-auto")}
+            className={cn(
+              "aria-disabled:opacity-50",
+              !ready && "sticky bottom-24 w-full shadow-lg sm:w-auto md:bottom-6",
+            )}
             aria-disabled={busy}
             onClick={() => {
               if (!busy) action.mutate(ownStep.name);

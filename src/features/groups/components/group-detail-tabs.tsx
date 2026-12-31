@@ -58,10 +58,10 @@ export function GroupDetailTabs({
         )}
       </TabsList>
 
-      <TabsContent value="queue" className="mt-6">
+      <TabsContent value="queue" className="mt-4 md:mt-6">
         {visibleActiveTab === "queue" && <QueueTab group={group} />}
       </TabsContent>
-      <TabsContent value="sessions" className="mt-6">
+      <TabsContent value="sessions" className="mt-4 md:mt-6">
         {visibleActiveTab === "sessions" && (
           <GameSessionsTab
             group={group}
@@ -70,16 +70,16 @@ export function GroupDetailTabs({
           />
         )}
       </TabsContent>
-      <TabsContent value="members" className="mt-6">
+      <TabsContent value="members" className="mt-4 md:mt-6">
         {visibleActiveTab === "members" && <MembersTab group={group} />}
       </TabsContent>
-      <TabsContent value="history" className="mt-6">
+      <TabsContent value="history" className="mt-4 md:mt-6">
         {visibleActiveTab === "history" && (
           <HistoryTab group={group} search={search} onSearchChange={onSearchChange} />
         )}
       </TabsContent>
       {canManageGroup && (
-        <TabsContent value="settings" className="mt-6">
+        <TabsContent value="settings" className="mt-4 md:mt-6">
           {visibleActiveTab === "settings" && <SettingsTab group={group} />}
         </TabsContent>
       )}

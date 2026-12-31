@@ -82,6 +82,8 @@ Entregáveis futuros: símbolo, composição horizontal, versão monocromática,
 - As pessoas são o elemento recorrente: grupos, votos e prontidão mostram figurinhas.
 - O estado aparece no rosto da figurinha (cochilando: não confirmou; olho aberto: pronto) e sempre também em texto.
 - A partida que ainda não começou é uma página de álbum: classe `album-page` sobre `signal`, com uma vaga por jogador, até 8 desenhadas. Depois de iniciada, ela usa o bloco comum.
+- Na aba Partidas, vem primeiro a partida que espera algo da pessoa e por último a que já está em andamento. Enquanto falta entrar ou confirmar, esse botão flutua acima da navegação do celular; depois volta ao fim da página do álbum. A ordem não muda enquanto a aba está aberta, para o botão de outra partida não entrar debaixo do dedo.
+- No celular, aviso de e-mail, cabeçalho do grupo e abas ficam compactos: o nome do jogo e a ação da vez aparecem sem rolar em 390×844 e 375×812.
 - A votação aberta é um bloco limão, classe `voting-page` sobre `highlight`, no topo da fila. Cada jogo aparece uma vez, com o voto no próprio item e em ordem fixa; a liderança é uma etiqueta e uma barra, não a posição.
 - Preferir ícones Lucide funcionais.
 

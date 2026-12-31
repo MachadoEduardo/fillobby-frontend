@@ -24,7 +24,7 @@ export function AlbumPage({
     <ul
       aria-label="Jogadores"
       className={cn(
-        "grid auto-rows-fr gap-2 sm:grid-cols-4",
+        "grid w-full auto-rows-fr gap-2 sm:grid-cols-4",
         slots === 1 ? "grid-cols-1" : slots <= 4 ? "grid-cols-2" : "grid-cols-3",
       )}
     >

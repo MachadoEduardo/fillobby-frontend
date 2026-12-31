@@ -21,11 +21,18 @@ export function EmailVerificationNotice() {
   return (
     <div
       role="status"
-      className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground"
+      className="mb-3 flex items-center justify-between gap-2 rounded-full bg-card pl-4 text-sm leading-tight text-muted-foreground md:mb-5"
     >
       <span>Seu e-mail ainda não foi verificado.</span>
-      <Button type="button" size="sm" variant="outline" disabled={sending} onClick={resend}>
-        {sending ? "Enviando..." : "Reenviar verificação"}
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="text-foreground underline underline-offset-4"
+        disabled={sending}
+        onClick={resend}
+      >
+        {sending ? "Enviando..." : "Reenviar"}
       </Button>
     </div>
   );

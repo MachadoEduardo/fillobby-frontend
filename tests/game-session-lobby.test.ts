@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameSession } from "../src/lib/api-types";
-import { describeLobby } from "../src/features/game-sessions/lobby";
+import { describeLobby, orderByPendingStep } from "../src/features/game-sessions/lobby";
 
 function lobby({
   players = [],
@@ -77,5 +77,62 @@ describe("lobby da partida", () => {
       emptySlots: 0,
       full: true,
     });
+  });
+});
+
+describe("ordem das partidas", () => {
+  function session(id: string, overrides: Partial<GameSession> = {}) {
+    return {
+      id,
+      status: "DRAFT",
+      participantIds: [],
+      readyUserIds: [],
+      selfEnrollmentEnabled: true,
+      game: { maxPlayers: 4 },
+      ...overrides,
+    } as unknown as GameSession;
+  }
+  const playing = session("em-partida", { status: "PLAYING", participantIds: ["me"] });
+  const confirmed = session("confirmei", { participantIds: ["me", "a"], readyUserIds: ["me"] });
+  const closed = session("fechada", { selfEnrollmentEnabled: false });
+  const joinable = session("posso-entrar");
+  const waiting = session("falta-eu", { participantIds: ["me"] });
+
+  function order(items: GameSession[], seen = new Map<string, number>()) {
+    return orderByPendingStep(items, "me", seen).map((item) => item.id);
+  }
+
+  it("começa pela ação que falta à pessoa e deixa a partida em andamento por último", () => {
+    expect(order([playing, confirmed, joinable, waiting])).toEqual([
+      "falta-eu",
+      "posso-entrar",
+      "confirmei",
+      "em-partida",
+    ]);
+  });
+
+  it("não puxa para cima uma partida fechada ou lotada", () => {
+    const full = session("lotada", { participantIds: ["a", "b", "c", "d"] });
+    expect(order([closed, full, joinable])).toEqual(["posso-entrar", "fechada", "lotada"]);
+  });
+
+  it("mantém a ordem recebida entre partidas com a mesma prioridade", () => {
+    const another = session("falta-eu-2", { participantIds: ["me"] });
+    expect(order([another, waiting])).toEqual(["falta-eu-2", "falta-eu"]);
+  });
+
+  it("não troca as partidas de lugar sob o dedo de quem acabou de entrar ou confirmar", () => {
+    const seen = new Map<string, number>();
+    const another = session("falta-eu-2", { participantIds: ["me"] });
+    order([waiting, another], seen);
+    const justConfirmed = session("falta-eu", { participantIds: ["me"], readyUserIds: ["me"] });
+    expect(order([justConfirmed, another], seen)).toEqual(["falta-eu", "falta-eu-2"]);
+    const joined = session("posso-entrar", { participantIds: ["me"] });
+    const otherJoinable = session("outra-aberta");
+    const seenOpen = new Map<string, number>();
+    order([otherJoinable, joinable], seenOpen);
+    expect(order([otherJoinable, joined], seenOpen)).toEqual(["outra-aberta", "posso-entrar"]);
+    const started = session("falta-eu", { status: "PLAYING", participantIds: ["me"] });
+    expect(order([started, another], seen)).toEqual(["falta-eu-2", "falta-eu"]);
   });
 });

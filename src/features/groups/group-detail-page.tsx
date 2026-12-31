@@ -52,7 +52,7 @@ export function GroupDetailPage({ groupId, search }: { groupId: string; search: 
   if (!groupQuery.data) return null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-2 md:space-y-8">
       {groupQuery.error && (
         <div
           role="status"
@@ -113,7 +113,7 @@ function GroupDetailError({
 function GroupDetailSkeleton() {
   return (
     <div aria-label="Carregando informações do grupo" aria-busy="true">
-      <div className="rounded-xl border bg-card/70 px-5 py-6 sm:px-7 sm:py-8">
+      <div className="rounded-xl border bg-card/70 p-3 sm:px-7 sm:py-8">
         <div className="flex items-start gap-4">
           <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
           <Skeleton className="h-14 w-14 shrink-0 rounded-xl" />
@@ -124,7 +124,7 @@ function GroupDetailSkeleton() {
           </div>
         </div>
       </div>
-      <div className="mt-8 border-b pb-3">
+      <div className="mt-2 border-b pb-3 md:mt-8">
         <div className="flex gap-5">
           {[0, 1, 2].map((item) => (
             <Skeleton key={item} className="h-5 w-16" />
