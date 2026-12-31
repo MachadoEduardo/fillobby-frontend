@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { DataRefreshStatus } from "@/components/data-refresh-status";
+import { StickerSays } from "@/components/sticker-says";
 import { getGroupLoadErrorMessage } from "@/features/groups/group-errors";
 import type { Group } from "@/lib/api-types";
 import { api } from "@/lib/api";
@@ -15,12 +16,15 @@ export function GameSessionsTab({
   group,
   page,
   onPageChange,
+  onOpenQueue,
 }: {
   group: Group;
   page: number;
   onPageChange: (page: number) => void;
+  onOpenQueue: () => void;
 }) {
   const { user } = useAuth();
+  const canManageGroup = group.role === "OWNER" || group.role === "ADMIN";
   const seenPriorities = useRef(new Map<string, number>());
   const query = useQuery({
     queryKey: queryKeys.gameSessions.list(group.id, page),
@@ -48,9 +52,19 @@ export function GameSessionsTab({
         </div>
       )}
       {query.data?.gameSessions.length === 0 && (
-        <p className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
-          Nenhuma partida em andamento. Escolha um jogo na votação da aba Fila para começar.
-        </p>
+        <div className="space-y-4 short:space-y-2">
+          <StickerSays sleeping>
+            <h3 className="text-lg font-bold">Zzz... nada marcado</h3>
+            <p>
+              {canManageGroup
+                ? "Abra uma votação na Fila. O jogo que vencer vira partida aqui."
+                : "Sugira e vote na Fila. O jogo que vencer vira partida aqui."}
+            </p>
+          </StickerSays>
+          <Button size="lg" className="w-full sm:w-auto" onClick={onOpenQueue}>
+            Ir para a Fila
+          </Button>
+        </div>
       )}
       {orderByPendingStep(query.data?.gameSessions ?? [], user?.id, seenPriorities.current).map(
         (item) => (

@@ -1,5 +1,5 @@
 import type { Group } from "@/lib/api-types";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { GroupSearch } from "@/features/groups/group-detail-page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HistoryTab } from "@/features/groups/components/history/history-tab";
@@ -22,6 +22,7 @@ export function GroupDetailTabs({
 }) {
   const canManageGroup = group.role === "OWNER" || group.role === "ADMIN";
   const activeTab = search.tab ?? "queue";
+  const queueTab = useRef<HTMLButtonElement>(null);
   const visibleActiveTab = !canManageGroup && activeTab === "settings" ? "queue" : activeTab;
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function GroupDetailTabs({
         aria-label="Seções do grupo"
         className="sticky top-(--safe-top) z-10 h-auto w-full justify-start gap-3 overflow-x-auto rounded-none border-b bg-background/95 p-0 backdrop-blur"
       >
-        <TabsTrigger value="queue" className={TAB_TRIGGER_CLASS}>
+        <TabsTrigger ref={queueTab} value="queue" className={TAB_TRIGGER_CLASS}>
           Fila
         </TabsTrigger>
         <TabsTrigger value="sessions" className={TAB_TRIGGER_CLASS}>
@@ -67,6 +68,8 @@ export function GroupDetailTabs({
             group={group}
             page={search.sessionPage ?? 1}
             onPageChange={(page) => onSearchChange({ sessionPage: page === 1 ? undefined : page })}
+            // A aba abre ao receber o foco, que assim não se perde com o botão que some.
+            onOpenQueue={() => queueTab.current?.focus()}
           />
         )}
       </TabsContent>
