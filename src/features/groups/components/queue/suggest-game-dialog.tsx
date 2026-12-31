@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Plus, Search } from "lucide-react";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { StickerSays } from "@/components/sticker-says";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -49,7 +49,12 @@ export function SuggestGameDialog({
         </Button>
       </DialogTrigger>
       <DialogContent className="flex max-w-lg flex-col gap-0 overflow-hidden bg-card p-0 max-sm:h-[calc(100dvh-2rem)]">
-        <SuggestGame groupId={groupId} queueItems={queueItems} onDone={() => setOpen(false)} />
+        <SuggestGame
+          groupId={groupId}
+          queueItems={queueItems}
+          open={open}
+          onDone={() => setOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -58,10 +63,12 @@ export function SuggestGameDialog({
 function SuggestGame({
   groupId,
   queueItems,
+  open,
   onDone,
 }: {
   groupId: string;
   queueItems: QueueItem[];
+  open: boolean;
   onDone: () => void;
 }) {
   const [search, setSearch] = useState("");
@@ -70,19 +77,33 @@ function SuggestGame({
   const [operationError, setOperationError] = useState("");
   const queryClient = useQueryClient();
 
+  // O envio continua depois de fechar: a resposta não pode mexer no diálogo aberto de novo.
+  const isOpen = useRef(open);
+  useEffect(() => {
+    isOpen.current = open;
+    return () => {
+      isOpen.current = false;
+    };
+  }, [open]);
+
+  function showError(message: string, messageWhenClosed: string) {
+    if (isOpen.current) setOperationError(message);
+    else toast.error(messageWhenClosed);
+  }
+
   const suggestGame = useMutation({
     mutationFn: (game: { id: string; title: string }) => api.queue.create(groupId, game.id),
     onSuccess: (_item, game) => {
       toast.success(`Boa! ${game.title} está nas sugestões.`);
-      onDone();
+      if (isOpen.current) onDone();
     },
-    onError: (error) =>
-      setOperationError(
-        getGroupActionErrorMessage(
-          error,
-          "Não foi possível sugerir o jogo agora. Tente novamente em alguns instantes.",
-        ),
-      ),
+    onError: (error, game) => {
+      const message = getGroupActionErrorMessage(
+        error,
+        "Não foi possível sugerir o jogo agora. Tente novamente em alguns instantes.",
+      );
+      showError(message, `${game.title} não entrou nas sugestões. ${message}`);
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.queue.list(groupId) }),
   });
 
@@ -92,17 +113,22 @@ function SuggestGame({
       // Se a sugestão falhar, a pessoa volta para a busca com o jogo já cadastrado à mão.
       setSearch(game.title);
       setNewTitle(null);
-      if (reactivated) setReturnedGame(game);
-      else suggestGame.mutate(game);
+      if (!reactivated) suggestGame.mutate(game);
+      else if (isOpen.current) setReturnedGame(game);
+      else toast.info(`${game.title} já tinha cadastro e voltou ao catálogo. Falta sugerir.`);
     },
     onError: (error, values) => {
       if (!(error instanceof ApiError) || error.code !== "GAME_ALREADY_EXISTS") {
-        setOperationError(getSaveGameErrorMessage(error));
+        const message = getSaveGameErrorMessage(error);
+        showError(message, `${values.title} não foi cadastrado. ${message}`);
         return;
       }
       setSearch(values.title);
       setNewTitle(null);
-      setOperationError("Esse jogo já está no catálogo. É só tocar nele para sugerir.");
+      showError(
+        "Esse jogo já está no catálogo. É só tocar nele para sugerir.",
+        `${values.title} já está no catálogo. Falta sugerir.`,
+      );
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.games.root() }),
   });

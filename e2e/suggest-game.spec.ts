@@ -55,6 +55,17 @@ async function fillNewGame(page: Page, title: string, platform: string) {
   await page.getByRole("button", { name: "Cadastrar e sugerir" }).click();
 }
 
+/** Segura o envio da sugestão até o teste decidir a resposta. */
+async function holdSuggestion(page: Page) {
+  let answer: (outcome: "accept" | "fail") => void = () => {};
+  const outcome = new Promise<"accept" | "fail">((resolve) => (answer = resolve));
+  await page.route(/\/queue$/, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    return (await outcome) === "accept" ? route.continue() : route.fulfill(FAILED);
+  });
+  return answer;
+}
+
 test("não cadastra de novo o jogo quando só a sugestão falha", async ({ page, request }) => {
   const { search } = await openSuggestion(page, request, "SuggestRetry");
   const title = `Meio caminho ${crypto.randomUUID().slice(0, 8)}`;
@@ -96,4 +107,38 @@ test("mostra o cadastro que vale e espera a decisão quando o jogo volta ao cat�
   expect(suggestions).toBe(0);
   await returned.getByRole("button", { name: "Sugerir assim mesmo" }).click();
   await expect(page.getByRole("article", { name: `Jogo na fila: ${title}` })).toBeVisible();
+});
+
+test("avisa que a sugestão falhou mesmo com o diálogo já fechado", async ({ page, request }) => {
+  const { api, search } = await openSuggestion(page, request, "SuggestClosed");
+  const title = `Fechado ${crypto.randomUUID().slice(0, 8)}`;
+  await api.post("/games", { title, platforms: ["PC"] });
+  const answer = await holdSuggestion(page);
+  await search.getByLabel("Buscar jogo por título").fill(title);
+  await search.getByRole("button", { name: `${title} PC` }).click();
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveCount(0);
+  answer("fail");
+
+  await expect(page.getByText(`${title} não entrou nas sugestões.`)).toBeVisible();
+});
+
+test("não fecha o diálogo reaberto quando a sugestão anterior termina", async ({
+  page,
+  request,
+}) => {
+  const { api, search } = await openSuggestion(page, request, "SuggestReopened");
+  const title = `Reaberto ${crypto.randomUUID().slice(0, 8)}`;
+  await api.post("/games", { title, platforms: ["PC"] });
+  const answer = await holdSuggestion(page);
+  await search.getByLabel("Buscar jogo por título").fill(title);
+  await search.getByRole("button", { name: `${title} PC` }).click();
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveCount(0);
+  await page.getByRole("button", { name: "Sugerir jogo" }).click();
+  await search.getByLabel("Buscar jogo por título").fill("outro jogo");
+  answer("accept");
+
+  await expect(page.getByText(`Boa! ${title} está nas sugestões.`)).toBeVisible();
+  await expect(search.getByLabel("Buscar jogo por título")).toHaveValue("outro jogo");
 });
