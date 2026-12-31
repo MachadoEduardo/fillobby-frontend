@@ -231,7 +231,8 @@ mas suas rotas e respostas vêm do cliente tipado pelo contrato.
 ### Mudança nos dois repositórios
 
 A CI testa cada PR com a branch de mesmo nome do `fillobby-backend`, quando ela
-existe, ou com a `main`. Para testar outra combinação, dispare-a manualmente e
+existe, ou com a `main`. Ela falha se a branch irmã não contiver a `main` de lá:
+atualize-a ou, se já foi mesclada, apague-a, e use **Re-run all jobs**. Para testar outra combinação, dispare-a manualmente e
 informe `companion_ref` (branch ou SHA), que tem prioridade. A ordem de merge e a
 regra para mudanças de contrato estão na seção de mesmo nome do README do backend.
 
