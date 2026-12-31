@@ -221,12 +221,20 @@ primeiro passo após a entrada.
 ## Contrato da API
 
 `contracts/openapi.yaml` é um snapshot do contrato oficial em
-`fillobby-backend/docs/openapi.yaml`. Após publicar uma alteração no contrato do
-backend, copie o YAML atualizado, execute `npm run contract:generate` e depois
+`fillobby-backend/docs/openapi.yaml`. Ao alterar o contrato no backend, crie aqui
+uma branch de mesmo nome, copie o YAML atualizado, execute `npm run contract:generate` e depois
 `npm run contract:check`, `npm run typecheck` e `npm test`. Versione o snapshot e
-`src/lib/generated/openapi.ts` juntos. A CI compara o snapshot com o backend
-`main` e impede divergências. `src/lib/api.ts` mantém a fachada usada pelas telas,
+`src/lib/generated/openapi.ts` juntos. A CI compara o snapshot com o backend e
+impede divergências. `src/lib/api.ts` mantém a fachada usada pelas telas,
 mas suas rotas e respostas vêm do cliente tipado pelo contrato.
+
+### Mudança nos dois repositórios
+
+A CI testa cada PR com a branch de mesmo nome do `fillobby-backend`, quando ela
+existe, ou com a `main`. Ela falha se a branch irmã não contiver a `main` de lá:
+atualize-a ou, se já foi mesclada, apague-a, e use **Re-run all jobs**. Para testar outra combinação, dispare-a manualmente e
+informe `companion_ref` (branch ou SHA), que tem prioridade. A ordem de merge e a
+regra para mudanças de contrato estão na seção de mesmo nome do README do backend.
 
 ## Executando a solução completa localmente
 
