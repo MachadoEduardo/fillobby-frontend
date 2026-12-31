@@ -55,6 +55,8 @@ test("conclui o fluxo central de uma partida entre dois membros", async ({ brows
       await gameDialog.getByRole("checkbox", { name: "PC" }).check();
       await gameDialog.getByLabel("Máximo de jogadores").fill("2");
       await gameDialog.getByRole("button", { name: "Adicionar jogo", exact: true }).click();
+      // O catálogo é paginado: com muitos jogos no banco, o novo pode cair em outra página.
+      await ownerPage.getByLabel("Buscar por título").fill(gameName);
       await expect(ownerPage.getByText(gameName, { exact: true })).toBeVisible();
 
       await ownerPage.goto(groupUrl);
