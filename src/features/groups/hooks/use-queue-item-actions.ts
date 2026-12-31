@@ -20,6 +20,7 @@ export function useQueueItemActions(groupId: string, item: QueueItem) {
   }
 
   // Devolver a promessa mantém o voto pendente até a lista chegar, e a tela não pisca.
+  // Voto recusado não espera a lista: a tela volta na hora ao que está gravado.
   const changeVote = useMutation({
     mutationFn: async (vote: boolean) => {
       await (vote ? api.votes.create(groupId, item.id) : api.votes.removeOwn(groupId, item.id));
@@ -27,9 +28,11 @@ export function useQueueItemActions(groupId: string, item: QueueItem) {
     onError: (error) => {
       const alreadyApplied =
         error instanceof ApiError && ["VOTE_ALREADY_EXISTS", "VOTE_NOT_FOUND"].includes(error.code);
-      if (!alreadyApplied) toast.error(getQueueActionError(error));
+      if (alreadyApplied) return invalidateRelatedQueries();
+      toast.error(getQueueActionError(error));
+      void invalidateRelatedQueries();
     },
-    onSettled: invalidateRelatedQueries,
+    onSuccess: invalidateRelatedQueries,
   });
   const voted = changeVote.isPending ? changeVote.variables : item.viewerHasVoted;
   const unsavedVote = Number(voted) - Number(item.viewerHasVoted);
