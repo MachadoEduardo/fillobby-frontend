@@ -7,6 +7,7 @@ const PHONES = [
   { width: 375, height: 812 },
   // Alturas que sobram com as barras do navegador à mostra, e o menor celular atendido.
   { width: 390, height: 664 },
+  { width: 375, height: 635 },
   { width: 375, height: 553 },
   { width: 320, height: 568 },
 ];
