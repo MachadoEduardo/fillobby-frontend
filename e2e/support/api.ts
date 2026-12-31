@@ -26,6 +26,13 @@ export class ApiUser {
     return (await response.json()).data;
   }
 
+  async delete(path: string) {
+    const response = await this.request.delete(`${E2E_API_URL}/api/v1${path}`, {
+      headers: this.headers,
+    });
+    expect(response.ok(), `${path}: ${await response.text()}`).toBe(true);
+  }
+
   async suggestGame(groupId: string, title: string) {
     const { game } = await this.post("/games", { title, platforms: ["PC"], maxPlayers: 4 });
     return (await this.post(`/groups/${groupId}/queue`, { gameId: game.id })).id as string;

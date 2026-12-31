@@ -22,9 +22,10 @@ import {
   getGroupLoadErrorMessage,
 } from "@/features/groups/group-errors";
 import { api, ApiError } from "@/lib/api";
-import type { QueueItem } from "@/lib/api-types";
+import type { Game, QueueItem } from "@/lib/api-types";
 import { queryKeys } from "@/lib/query-keys";
 import { CatalogOption } from "./catalog-option";
+import { ReturnedGame } from "./returned-game";
 import { gameToCreate, queueLabels } from "./suggest-game";
 
 type SuggestGameDialogProps = {
@@ -65,6 +66,7 @@ function SuggestGame({
 }) {
   const [search, setSearch] = useState("");
   const [newTitle, setNewTitle] = useState<string | null>(null);
+  const [returnedGame, setReturnedGame] = useState<Game | null>(null);
   const [operationError, setOperationError] = useState("");
   const queryClient = useQueryClient();
 
@@ -86,11 +88,12 @@ function SuggestGame({
 
   const createGame = useMutation({
     mutationFn: (values: GameFormValues) => api.games.create(values),
-    onSuccess: ({ game }) => {
+    onSuccess: ({ game, reactivated }) => {
       // Se a sugestão falhar, a pessoa volta para a busca com o jogo já cadastrado à mão.
       setSearch(game.title);
       setNewTitle(null);
-      suggestGame.mutate(game);
+      if (reactivated) setReturnedGame(game);
+      else suggestGame.mutate(game);
     },
     onError: (error, values) => {
       if (!(error instanceof ApiError) || error.code !== "GAME_ALREADY_EXISTS") {
@@ -134,6 +137,21 @@ function SuggestGame({
           onSubmit={(values) => createGame.mutate(values)}
         />
       </div>
+    );
+
+  if (returnedGame)
+    return (
+      <ReturnedGame
+        game={returnedGame}
+        onSuggest={() => {
+          setReturnedGame(null);
+          suggestGame.mutate(returnedGame);
+        }}
+        onBack={() => {
+          setReturnedGame(null);
+          setSearch("");
+        }}
+      />
     );
 
   return (

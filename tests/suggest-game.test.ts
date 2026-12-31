@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Game, QueueItem } from "../src/lib/api-types";
-import { gameToCreate, queueLabels } from "../src/features/groups/components/queue/suggest-game";
+import {
+  gameSummary,
+  gameToCreate,
+  queueLabels,
+} from "../src/features/groups/components/queue/suggest-game";
 
 const game = (title: string) => ({ title }) as Game;
 
@@ -30,5 +34,18 @@ describe("sugerir um jogo", () => {
         ["b", "Em votação"],
       ]),
     );
+  });
+});
+
+describe("gameSummary", () => {
+  it("mostra as plataformas e o limite de jogadores", () => {
+    expect(gameSummary({ platforms: ["PC", "Xbox"], maxPlayers: 6 })).toBe(
+      "PC, Xbox · até 6 jogadores",
+    );
+    expect(gameSummary({ platforms: ["PC"], maxPlayers: 1 })).toBe("PC · até 1 jogador");
+  });
+
+  it("omite o limite quando o jogo não tem um", () => {
+    expect(gameSummary({ platforms: ["PC"], maxPlayers: null })).toBe("PC");
   });
 });

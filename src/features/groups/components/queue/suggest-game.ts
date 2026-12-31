@@ -13,6 +13,11 @@ export function gameToCreate(search: string, foundGames: Pick<Game, "title">[]) 
   return title && !alreadyExists ? title : null;
 }
 
+export function gameSummary({ platforms, maxPlayers }: Pick<Game, "platforms" | "maxPlayers">) {
+  const players = maxPlayers && `até ${maxPlayers} ${maxPlayers === 1 ? "jogador" : "jogadores"}`;
+  return [platforms.join(", "), players].filter(Boolean).join(" · ");
+}
+
 export function queueLabels(items: QueueItem[]) {
   return new Map(
     items.map((item) => [item.game.id, item.status === "VOTING" ? "Em votação" : "Já sugerido"]),
