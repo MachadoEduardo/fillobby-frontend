@@ -82,8 +82,9 @@ Entregáveis futuros: símbolo, composição horizontal, versão monocromática,
 - As pessoas são o elemento recorrente: grupos, votos e prontidão mostram figurinhas.
 - O estado aparece no rosto da figurinha (cochilando: não confirmou; olho aberto: pronto) e sempre também em texto.
 - A partida que ainda não começou é uma página de álbum: classe `album-page` sobre `signal`, com uma vaga por jogador, até 8 desenhadas. Depois de iniciada, ela usa o bloco comum.
-- Na aba Partidas, vem primeiro a partida que espera algo da pessoa e por último a que já está em andamento. Enquanto falta entrar ou confirmar, esse botão flutua acima da navegação do celular; depois volta ao fim da página do álbum. A ordem não muda enquanto a aba está aberta, para o botão de outra partida não entrar debaixo do dedo.
-- No celular, aviso de e-mail, cabeçalho do grupo e abas ficam compactos: o nome do jogo e a ação da vez aparecem sem rolar em 390×844 e 375×812.
+- Na aba Partidas, vem primeiro a partida que espera algo da pessoa e por último a que já está em andamento. O botão de entrar ou confirmar fica logo após o nome do jogo e a situação, antes dos jogadores, e não muda de lugar depois do toque. A ordem não muda enquanto a aba está aberta, para o botão de outra partida não entrar debaixo do dedo.
+- No celular, aviso de e-mail, cabeçalho do grupo e abas ficam compactos: o nome do jogo, em até duas linhas, e a ação da vez aparecem sem rolar a partir de 320×568. Em celular com até 42rem (672 px) de altura, a variante `short` reduz espaços e títulos e deixa a descrição do grupo só para leitor de tela.
+- Os recuos de recorte e barra de gestos usam os tokens `--safe-top`, `--safe-right`, `--safe-bottom` e `--safe-left`.
 - A votação aberta é um bloco limão, classe `voting-page` sobre `highlight`, no topo da fila. Cada jogo aparece uma vez, com o voto no próprio item e em ordem fixa; a liderança é uma etiqueta e uma barra, não a posição.
 - Preferir ícones Lucide funcionais.
 
@@ -97,7 +98,7 @@ Entregáveis futuros: símbolo, composição horizontal, versão monocromática,
 
 ## 6. Movimento, imagem e voz
 
-O movimento marca mudanças que importam: voto, prontidão, lobby completo e resultado. Duração entre 160 e 300 ms, animando só `transform` e `opacity`, sem repetição contínua dentro do app. A figurinha "cola" em 280 ms. Com `prefers-reduced-motion`, o estado muda sem deslocamento; `src/styles.css` aplica essa regra a todas as animações CSS.
+O movimento marca mudanças que importam: voto, prontidão, todos prontos e resultado. Duração entre 160 e 300 ms, animando só `transform` e `opacity`, sem repetição contínua dentro do app. A figurinha "cola" em 280 ms. Com `prefers-reduced-motion`, o estado muda sem deslocamento; `src/styles.css` aplica essa regra a todas as animações CSS.
 
 Fotografia, se usada, deve mostrar amigos no momento anterior ou posterior à partida, com luz doméstica e enquadramento documental. As 12 figurinhas são pessoas originais do universo gamer, geek e pop, com traço, contorno branco e paleta comuns; não copiar personagens de terceiros. Os desenhos ficam em `public/stickers/`, com o mesmo nome do valor na API, e aparecem por `PersonAvatar`; quem envia foto vê a foto no lugar da figurinha. A voz é breve, amistosa e orientada à ação: “A galera está pronta” funciona melhor que “Status alterado com sucesso”.
 
@@ -106,8 +107,8 @@ Fotografia, se usada, deve mostrar amigos no momento anterior ou posterior à pa
 A referência de conexão com a pessoa é o Duolingo: gente reconhecível, cor com função e resposta imediata. O que vale aqui, sempre pensado primeiro para o celular (360–390 px, polegar, uma ação principal por tela):
 
 1. **Uma pessoa fala, não o sistema.** O Suporte (figurinha de fone) é a voz do app nos estados vazios e nas perguntas, por `StickerSays`. É sempre a mesma pessoa; as outras figurinhas representam quem usa o app.
-2. **Todo vazio tem saída.** A mensagem diz o que falta e o botão ao lado resolve ali mesmo, sem mandar a pessoa para outra tela.
-3. **Reação proporcional.** Voto e prontidão reagem no próprio item; comemoração só quando o lobby enche ou a partida termina. Nada de janelas de recompensa em sequência.
+2. **Todo vazio tem saída.** A mensagem diz o que falta e o botão ao lado resolve ali mesmo ou, em Partidas, abre a aba Fila, sem sair do grupo.
+3. **Reação proporcional.** Voto e prontidão reagem no próprio item; a comemoração acontece quando todos os participantes, no mínimo dois, ficam prontos, mesmo que ainda haja vaga: as figurinhas pulam juntas por 300 ms, uma única vez, e só para quem estava com a tela aberta e viu alguém faltar. Nada de janelas de recompensa em sequência.
 4. **Sem culpa.** Não há sequência diária, cobrança por ausência nem figurinha triste para pressionar. O personagem dorme e convida, nunca acusa.
 5. **Cor tem significado.** Limão é ação e o que está acontecendo agora; se enfeita, sai.
 6. **Humor na borda, clareza no centro.** A brincadeira fica na fala; botão, erro e regra são literais. Em erro, não há piada.
