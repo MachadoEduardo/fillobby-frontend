@@ -79,7 +79,7 @@ test("quem falta confirmar vê o jogo e a ação sem rolar, mesmo com outra part
   const page = await context.newPage();
   await loginViaUi(page, member);
   await page.goto(`/groups/${group.id}?tab=sessions`);
-  await page.getByRole("button", { name: "Estou pronto", exact: true }).focus();
+  await page.getByRole("button", { name: `Estou pronto para ${lobbyTitle}`, exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Não estou pronto" })).toBeFocused();
   await expect(page.getByRole("article").first()).toHaveAccessibleName(`Partida: ${lobbyTitle}`);

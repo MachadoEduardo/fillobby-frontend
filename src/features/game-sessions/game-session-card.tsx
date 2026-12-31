@@ -58,12 +58,26 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
     onError,
   });
   const busy = action.isPending || enrollment.isPending || cancel.isPending;
-  function ownStepFor(): { name: Action; label: string } | null {
-    if (canJoin) return { name: "joinParticipants", label: "Quero jogar" };
+  function ownStepFor(): { name: Action; label: string; accessibleName: string } | null {
+    const { title } = item.game;
+    if (canJoin)
+      return {
+        name: "joinParticipants",
+        label: "Quero jogar",
+        accessibleName: `Quero jogar ${title}`,
+      };
     if (!editable || !participating) return null;
     return ready
-      ? { name: "unmarkReady", label: "Não estou pronto" }
-      : { name: "markReady", label: "Estou pronto" };
+      ? {
+          name: "unmarkReady",
+          label: "Não estou pronto",
+          accessibleName: `Não estou pronto para ${title}`,
+        }
+      : {
+          name: "markReady",
+          label: "Estou pronto",
+          accessibleName: `Estou pronto para ${title}`,
+        };
   }
   const ownStep = ownStepFor();
   const hasPendingStep = Boolean(ownStep) && !ready;
@@ -112,6 +126,7 @@ export function GameSessionCard({ item, group }: { item: GameSession; group: Gro
           variant={ready ? "outline" : "default"}
           className={cn("aria-disabled:opacity-50", !ready && "w-full sm:w-auto")}
           aria-disabled={busy}
+          aria-label={ownStep.accessibleName}
           onClick={() => {
             if (!busy) action.mutate(ownStep.name);
           }}
